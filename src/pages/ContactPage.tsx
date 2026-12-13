@@ -494,4 +494,39 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
 
           <div>
             <label className="block text-sm font-medium text-slate-800">
-              
+              {copy.messageLabel}
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={copy.messagePlaceholder}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600"
+            />
+          </div>
+
+          {status !== "idle" && (
+            <div
+              className={`rounded-xl border px-4 py-3 text-sm ${
+                status === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-rose-200 bg-rose-50 text-rose-900"
+              }`}
+            >
+              {feedback}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60"
+          >
+            {submitting ? copy.submittingBtn : copy.submitBtn}
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

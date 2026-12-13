@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { Footer } from "./components/Footer";
 import { Navbar, PageRoute } from "./components/Navbar";
-import { CONTACT_WA_INTL, Lang, TRANSLATIONS } from "./data/i18n";
+import { ChatbotDemoPage } from "./demos/ChatbotDemoPage";
+import { ClinicDemoPage } from "./demos/ClinicDemoPage";
+import { HrisDemoPage } from "./demos/HrisDemoPage";
+import { PosDemoPage } from "./demos/PosDemoPage";
+import { WebLandingDemoPage } from "./demos/WebLandingDemoPage";
+import { Lang } from "./data/i18n";
+import { ContactPage } from "./pages/ContactPage";
+import { DemoCatalogPage } from "./pages/DemoCatalogPage";
+import { HomePage } from "./pages/HomePage";
+import { ServicesPage } from "./pages/ServicesPage";
 
 export type DemoSlug =
   | "kasir-pos"
@@ -12,11 +21,24 @@ export type DemoSlug =
   | "klinik"
   | "hris";
 
+const VALID_SLUGS: DemoSlug[] = [
+  "kasir-pos",
+  "website",
+  "landing-page",
+  "chatbot-cs",
+  "chatbot-leads",
+  "klinik",
+  "hris",
+];
+
 function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/demo/")) {
-    const slug = path.replace("/demo/", "") as DemoSlug;
-    return { route: "demo", demoSlug: slug || null };
+    const rawSlug = path.replace("/demo/", "") as DemoSlug;
+    return {
+      route: "demo",
+      demoSlug: VALID_SLUGS.includes(rawSlug) ? rawSlug : null,
+    };
   }
   if (path === "/demo") return { route: "demo", demoSlug: null };
   if (path === "/layanan" || path === "/services") return { route: "services", demoSlug: null };
@@ -83,7 +105,26 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const t = TRANSLATIONS[lang];
+  const renderDemoDetail = (slug: DemoSlug) => {
+    switch (slug) {
+      case "kasir-pos":
+        return <PosDemoPage lang={lang} onNavigate={navigate} />;
+      case "website":
+        return <WebLandingDemoPage mode="website" lang={lang} onNavigate={navigate} />;
+      case "landing-page":
+        return <WebLandingDemoPage mode="landing-page" lang={lang} onNavigate={navigate} />;
+      case "chatbot-cs":
+        return <ChatbotDemoPage mode="chatbot-cs" lang={lang} onNavigate={navigate} />;
+      case "chatbot-leads":
+        return <ChatbotDemoPage mode="chatbot-leads" lang={lang} onNavigate={navigate} />;
+      case "klinik":
+        return <ClinicDemoPage lang={lang} onNavigate={navigate} />;
+      case "hris":
+        return <HrisDemoPage lang={lang} onNavigate={navigate} />;
+      default:
+        return <DemoCatalogPage lang={lang} onNavigate={navigate} />;
+    }
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900">
@@ -104,11 +145,8 @@ export default function App() {
         }
       `}</style>
 
-      {/* Ambient gradient motion yang halus dan tidak menumpuk */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div
-          className="widyara-blob absolute -top-28 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-blue-600/12 via-teal-500/12 to-emerald-500/10 blur-3xl"
-        />
+        <div className="widyara-blob absolute -top-28 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-blue-600/12 via-teal-500/12 to-emerald-500/10 blur-3xl" />
         <div
           className="widyara-blob absolute top-1/2 -left-28 h-72 w-72 rounded-full bg-gradient-to-tr from-emerald-500/10 via-teal-500/10 to-blue-700/10 blur-3xl"
           style={{ animationDelay: "-5s" }}
@@ -126,66 +164,18 @@ export default function App() {
         key={pageTransitionKey}
         className="widyara-page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-10"
       >
-        {route === "home" && (
-          <section className="space-y-8">
-            <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-7 shadow-sm backdrop-blur-xs sm:p-11">
-              <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/80 px-3.5 py-1 text-xs font-semibold text-teal-800">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                {t.hero.badge}
-              </span>
-
-              <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-                {t.hero.title}
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                {t.hero.subtitle}
-              </p>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate("demo", null)}
-                  className="rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
-                >
-                  {t.hero.ctaPrimary}
-                </button>
-
-                <a
-                  href={`https://wa.me/${CONTACT_WA_INTL}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-teal-600 hover:text-teal-700"
-                >
-                  {t.hero.ctaSecondary}
-                </a>
-              </div>
-            </div>
-
-            <div
-              data-reveal
-              className="opacity-0 translate-y-6 rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-700"
-            >
-              <p className="text-sm text-slate-600">
-                Rute aktif: <strong className="text-slate-900">{route}</strong>
-                {demoSlug ? ` (/demo/${demoSlug})` : ""} • Bahasa:{" "}
-                <strong className="text-teal-700">{lang.toUpperCase()}</strong>
-              </p>
-            </div>
-          </section>
-        )}
-
-        {route !== "home" && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <p className="text-sm text-slate-600">
-              Halaman aktif: <strong className="text-slate-900">{route}</strong>
-              {demoSlug ? ` — /demo/${demoSlug}` : ""} ({lang.toUpperCase()})
-            </p>
-          </div>
-        )}
+        {route === "home" && <HomePage lang={lang} onNavigate={navigate} />}
+        {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
+        {route === "contact" && <ContactPage lang={lang} />}
+        {route === "demo" &&
+          (demoSlug ? (
+            renderDemoDetail(demoSlug)
+          ) : (
+            <DemoCatalogPage lang={lang} onNavigate={navigate} />
+          ))}
       </main>
 
       <Footer lang={lang} />
     </div>
   );
-      }
+}

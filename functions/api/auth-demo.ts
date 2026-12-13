@@ -1,48 +1,104 @@
+
 interface Env {
-  DB: D1Database;
+  DEMO_USERNAME: string;
+  DEMO_PASSWORD: string;
 }
+
+const jsonResponse = (
+  data: Record<string, unknown>,
+  status: number
+): Response => {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+};
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
-    const body = (await context.request.json()) as {
-      username?: string;
-      password?: string;
-    };
+    const { request, env } = context;
 
-    const username = body.username?.trim().toLowerCase();
-    const password = body.password?.trim();
-
-    if (username === "demo" && password === "demo") {
-      return new Response(
-        JSON.stringify({
-          authenticated: true,
-          role: "kasir_demo",
-          user: "Demo Operator",
-        }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }
+    if (request.method !== "POST") {
+      return jsonResponse(
+        { authenticated: false, message: "Method tidak diizinkan" },
+        405
       );
     }
 
-    return new Response(
-      JSON.stringify({
-        authenticated: false,
-        message: "Username atau password salah. Gunakan: demo / demo",
-      }),
+    const contentType = request.headers.get("Content-Type") || "";
+
+    if (!contentType.includes("application/json")) {
+      return jsonResponse(
+        { authenticated: false, message: "Content-Type harus JSON" },
+        415
+      );
+    }
+
+    const body = (await request.json()) as {
+      username?: unknown;
+      password?: unknown;
+    };
+
+    if (
+      typeof body.username !== "string" ||
+      typeof body.password !== "string"
+    ) {
+      return jsonResponse(
+        { authenticated: false, message: "Format request tidak valid" },
+        400
+      );
+    }
+
+    const username = body.username.trim().toLowerCase();
+    const password = body.password;
+
+    if (username.length > 100 || password.length > 200) {
+      return jsonResponse(
+        { authenticated: false, message: "Login tidak valid" },
+        400
+      );
+    }
+
+    if (!env.DEMO_USERNAME || !env.DEMO_PASSWORD) {
+      return jsonResponse(
+        {
+          authenticated: false,
+          message: "Login demo belum dikonfigurasi",
+        },
+        503
+      );
+    }
+
+    const validUsername =
+      username === env.DEMO_USERNAME.trim().toLowerCase();
+
+    const validPassword = password === env.DEMO_PASSWORD;
+
+    if (validUsername && validPassword) {
+      return jsonResponse(
+        {
+          authenticated: true,
+          role: "kasir_demo",
+          user: "Demo Operator",
+        },
+        200
+      );
+    }
+
+    return jsonResponse(
       {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      }
+        authenticated: false,
+        message: "Username atau password salah",
+      },
+      401
     );
   } catch {
-    return new Response(
-      JSON.stringify({ authenticated: false, message: "Format request tidak valid" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      }
+    return jsonResponse(
+      { authenticated: false, message: "Format request tidak valid" },
+      400
     );
   }
 };

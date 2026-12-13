@@ -9,6 +9,31 @@ interface ContactPageProps {
 
 const CONTACT_EMAIL = "support@widyara.my.id";
 
+const MAIL_CONFIG = {
+  id: {
+    subject: "Konsultasi Sistem / Website - Widyara",
+    body: [
+      "Halo Tim Widyara,",
+      "",
+      "Saya ingin berdiskusi mengenai kebutuhan berikut:",
+      "- Layanan (POS / HRIS / Klinik / Website / Chatbot):",
+      "- Ringkasan alur kerja saat ini:",
+      "- Perkiraan timeline:",
+    ].join("\n"),
+  },
+  en: {
+    subject: "System / Website Inquiry - Widyara",
+    body: [
+      "Hi Widyara Team,",
+      "",
+      "I would like to discuss the following requirements:",
+      "- Service (POS / HRIS / Clinic / Website / Chatbot):",
+      "- Current workflow summary:",
+      "- Target timeline:",
+    ].join("\n"),
+  },
+} as const;
+
 export function ContactPage({ lang, onNavigate }: ContactPageProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -19,29 +44,39 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
 
+  const activeMail = MAIL_CONFIG[lang];
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    activeMail.subject
+  )}&body=${encodeURIComponent(activeMail.body)}`;
+
   const copy = {
     id: {
       badge: "Kontak & Diskusi Proyek",
       title: "Hubungi kami lewat email untuk kebutuhan sistem dan web Anda.",
       desc: "Kirimkan ringkasan alur kerja, sistem operasional, atau kebutuhan website Anda ke email resmi kami. Pesan masuk akan diteruskan dan dipantau langsung di kotak masuk tim.",
       emailLabel: "Alamat Email Kontak Utama",
-      emailHint: "Email masuk ke alamat ini diteruskan otomatis ke kotak masuk Gmail kami.",
+      emailHint:
+        "Email masuk ke alamat ini diteruskan otomatis ke kotak masuk Gmail kami.",
       openMail: "Buka Aplikasi Email",
       copyEmail: "Salin Alamat",
       copiedText: "Tersalin",
       formTitle: "Kirim Ringkasan Kebutuhan",
-      formDesc: "Isi detail singkat di bawah ini agar pesan tercatat sekaligus memudahkan kami menindaklanjuti.",
+      formDesc:
+        "Isi detail singkat di bawah ini agar pesan tercatat sekaligus memudahkan kami menindaklanjuti.",
       nameLabel: "Nama Lengkap",
       namePlaceholder: "Contoh: Budi Santoso",
       emailInputLabel: "Email Balasan Anda",
       emailPlaceholder: "nama@perusahaan.com",
       serviceLabel: "Topik / Layanan",
       messageLabel: "Ringkasan Kebutuhan",
-      messagePlaceholder: "Ceritakan proses kerja saat ini, jumlah cabang/pengguna, atau target peluncuran...",
+      messagePlaceholder:
+        "Ceritakan proses kerja saat ini, jumlah cabang/pengguna, atau target peluncuran...",
       submitBtn: "Kirim Pesan",
       submittingBtn: "Mengirim...",
-      successMsg: "Pesan Anda sudah tercatat. Anda juga bisa mengirim lampiran atau detail tambahan langsung ke support@widyara.my.id.",
-      errorMsg: "Pengiriman formulir sedang mengalami kendala. Silakan kirim langsung ke support@widyara.my.id.",
+      successMsg:
+        "Pesan Anda sudah tercatat. Anda juga bisa mengirim lampiran atau detail tambahan langsung ke support@widyara.my.id.",
+      errorMsg:
+        "Pengiriman formulir sedang mengalami kendala. Silakan kirim langsung ke support@widyara.my.id.",
       services: [
         "POS Cashier System",
         "HRIS & Team Attendance",
@@ -61,18 +96,22 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
       copyEmail: "Copy Address",
       copiedText: "Copied",
       formTitle: "Send a Project Brief",
-      formDesc: "Share your requirements below so we can log your inquiry and follow up clearly.",
+      formDesc:
+        "Share your requirements below so we can log your inquiry and follow up clearly.",
       nameLabel: "Full Name",
       namePlaceholder: "Example: Budi Santoso",
       emailInputLabel: "Your Reply Email",
       emailPlaceholder: "name@company.com",
       serviceLabel: "Topic / Service",
       messageLabel: "Project Summary",
-      messagePlaceholder: "Share your current workflow, team or outlet count, and target timeline...",
+      messagePlaceholder:
+        "Share your current workflow, team or outlet count, and target timeline...",
       submitBtn: "Send Message",
       submittingBtn: "Sending...",
-      successMsg: "Your inquiry has been recorded. You can also email details or attachments directly to support@widyara.my.id.",
-      errorMsg: "Submitting the form ran into an issue. Please email support@widyara.my.id directly.",
+      successMsg:
+        "Your inquiry has been recorded. You can also email details or attachments directly to support@widyara.my.id.",
+      errorMsg:
+        "Submitting the form ran into an issue. Please email support@widyara.my.id directly.",
       services: [
         "POS Cashier System",
         "HRIS & Team Attendance",
@@ -152,7 +191,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Konsultasi Sistem / Website - Widyara")}`}
+              href={mailtoHref}
               className="text-lg font-bold text-teal-700 underline-offset-4 hover:underline sm:text-xl"
             >
               {CONTACT_EMAIL}
@@ -160,7 +199,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
 
             <div className="flex flex-wrap gap-2.5">
               <a
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Konsultasi Sistem / Website - Widyara")}`}
+                href={mailtoHref}
                 className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 sm:text-sm"
               >
                 {copy.openMail}

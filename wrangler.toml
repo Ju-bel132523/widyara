@@ -7,5 +7,5 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "widyara_db"
-database_id = "GANTI_DENGAN_DATABASE_ID_ANDA"
+database_name = "widyara"
+database_id = "b3460b14-628f-40a1-b067-adde2ba0b461"

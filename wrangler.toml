@@ -1,0 +1,8 @@
+name = "widyara-digital"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "widyara_db"
+database_id = "b3460b14-628f-40a1-b067-adde2ba0b461"

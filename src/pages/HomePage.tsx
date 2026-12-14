@@ -1,5 +1,6 @@
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
+import { HeroMockup } from "../components/HeroMockup";
 
 interface HomePageProps {
   lang: Lang;
@@ -115,36 +116,40 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
 
   return (
     <div className="space-y-12">
-      {/* Hero: Niche, Hook & CTA */}
-      <section className="rounded-lg border border-border bg-card p-7 text-center sm:p-12">
-        <span className="inline-flex rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
-          {copy.nicheBadge}
-        </span>
+      {/* Hero: pita gelap selebar layar dengan mockup demo */}
+      <section className="relative left-1/2 -mt-10 w-screen -translate-x-1/2 bg-[#121212] text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-6 pt-12 text-center sm:pt-16">
+          <span className="inline-flex rounded-sm border border-white/20 px-3.5 py-1 text-xs font-medium text-white/80">
+            {copy.nicheBadge}
+          </span>
 
-        <h1 className="mx-auto mt-5 max-w-3xl text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
-          {copy.heroTitle}
-        </h1>
+          <h1 className="mx-auto mt-5 max-w-3xl text-[25px] leading-[30px] font-medium text-white sm:text-[40px] sm:leading-[48px]">
+            {copy.heroTitle}
+          </h1>
 
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {copy.heroDesc}
-        </p>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#a0a0a0] sm:text-lg">
+            {copy.heroDesc}
+          </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate("services", null)}
-            className="btn-primary btn-cta px-6 py-1 transition"
-          >
-            {copy.ctaPrimary}
-          </button>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate("services", null)}
+              className="btn-primary btn-cta px-6 py-1 transition"
+            >
+              {copy.ctaPrimary}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate("contact", null)}
-            className="btn-secondary btn-cta px-6 py-1 transition"
-          >
-            {copy.ctaSecondary}
-          </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("contact", null)}
+              className="btn-secondary btn-cta px-6 py-1 transition"
+            >
+              {copy.ctaSecondary}
+            </button>
+          </div>
+
+          <HeroMockup lang={lang} />
         </div>
       </section>
 

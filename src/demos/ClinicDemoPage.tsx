@@ -127,7 +127,7 @@ export function ClinicDemoPage({ lang, onNavigate }: ClinicDemoPageProps) {
           </select>
           <button
             type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"
+            className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white"
           >
             {copy.addQueueBtn}
           </button>

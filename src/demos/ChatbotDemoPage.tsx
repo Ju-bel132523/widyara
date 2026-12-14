@@ -249,7 +249,7 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
                   <div
                     className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                       m.sender === "user"
-                        ? "bg-gradient-to-r from-blue-700 to-teal-600 text-white"
+                        ? "btn-primary text-white"
                         : "border border-slate-200 bg-white text-slate-800"
                     }`}
                   >
@@ -325,7 +325,7 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
               <button
                 type="submit"
                 disabled={savingLead}
-                className="w-full rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-60"
+                className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
               >
                 {savingLead ? copy.savingLead : copy.saveLeadBtn}
               </button>

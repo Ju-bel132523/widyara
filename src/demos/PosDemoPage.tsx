@@ -300,7 +300,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-60"
+              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition disabled:opacity-60"
             >
               {loginLoading ? copy.loggingIn : copy.loginBtn}
             </button>
@@ -444,7 +444,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
               type="button"
               disabled={!cart.length || checkingOut}
               onClick={handleCheckout}
-              className="w-full rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
+              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition disabled:opacity-50"
             >
               {checkingOut ? copy.checkoutBusy : copy.checkoutBtn}
             </button>

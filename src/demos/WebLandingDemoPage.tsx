@@ -214,7 +214,7 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
             <button
               type="button"
               onClick={() => onNavigate("contact", null)}
-              className="w-full rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-95"
+              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition"
             >
               {copy.goContact}
             </button>

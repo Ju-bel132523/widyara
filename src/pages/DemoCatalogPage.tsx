@@ -29,36 +29,36 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
 
   return (
     <div className="space-y-9">
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-10">
-        <span className="inline-block rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-10">
+        <span className="inline-block rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
           {copy.badge}
         </span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-4 text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
           {copy.title}
         </h1>
-        <p className="mt-3 max-w-2xl text-base text-slate-600">{copy.subtitle}</p>
+        <p className="mt-3 max-w-2xl text-base text-muted-foreground">{copy.subtitle}</p>
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICES.map((service) => (
           <div
             key={service.slug}
-            className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-teal-600/50 hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-200 hover:border-accent hover:"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-teal-800">
+                <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-accent">
                   {service.badge[lang]}
                 </span>
-                <span className="rounded bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-500">
+                <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                   {service.demoPath}
                 </span>
               </div>
 
-              <h2 className="mt-4 text-xl font-bold text-slate-900">
+              <h2 className="mt-4 text-xl font-medium text-foreground">
                 {service.title[lang]}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {service.summary[lang]}
               </p>
 
@@ -66,7 +66,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
                 {service.features[lang].map((feat) => (
                   <span
                     key={feat}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600"
+                    className="rounded-sm border border-border bg-muted px-2.5 py-1 text-xs text-muted-foreground"
                   >
                     {feat}
                   </span>
@@ -77,7 +77,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
             <button
               type="button"
               onClick={() => onNavigate("demo", service.slug)}
-              className="mt-6 flex w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition group-hover:bg-teal-600"
+              className="mt-6 flex w-full items-center justify-between rounded-sm bg-accent px-4 py-3 text-sm font-medium text-white transition group-hover:bg-accent/85"
             >
               <span>{copy.launchBtn}</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">

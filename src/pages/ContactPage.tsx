@@ -315,27 +315,27 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-10">
-        <span className="inline-flex rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-10">
+        <span className="inline-flex rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
           {copy.badge}
         </span>
 
-        <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-4 max-w-3xl text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
           {copy.title}
         </h1>
 
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
           {copy.desc}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="mt-6 rounded-lg border border-border bg-muted p-5">
+          <div className="text-xs font-medium text-muted-foreground">
             {copy.emailLabel}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
             <a
               href={mailtoHref}
-              className="text-lg font-bold text-teal-700 underline-offset-4 hover:underline sm:text-xl"
+              className="text-lg font-medium text-accent underline-offset-4 hover:underline sm:text-xl"
             >
               {CONTACT_EMAIL}
             </a>
@@ -343,65 +343,65 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
             <div className="flex flex-wrap gap-2.5">
               <a
                 href={mailtoHref}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 sm:text-sm"
+                className="rounded-sm bg-accent px-4 py-2 text-xs font-medium text-white transition hover:bg-accent/85 sm:text-sm"
               >
                 {copy.openMail}
               </a>
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-900 sm:text-sm"
+                className="rounded-sm border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition hover:border-foreground sm:text-sm"
               >
                 {copied ? copy.copiedText : copy.copyEmail}
               </button>
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-500">{copy.emailHint}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{copy.emailHint}</p>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-9">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{copy.formTitle}</h2>
-            <p className="mt-1 text-sm text-slate-600">{copy.formDesc}</p>
+            <h2 className="text-xl font-medium text-foreground">{copy.formTitle}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{copy.formDesc}</p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("services", null)}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-900"
+            className="rounded-sm border border-border px-3.5 py-2 text-xs font-medium text-foreground/90 transition hover:border-foreground"
           >
             {copy.backServices}
           </button>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-teal-200/80 bg-teal-50/70 px-4 py-3">
+        <div className="mt-6 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-teal-900">
+              <span className="font-medium text-accent">
                 {copy.aiNoteTitle}
               </span>{" "}
-              <span className="text-slate-600">{copy.aiNoteDesc}</span>
+              <span className="text-muted-foreground">{copy.aiNoteDesc}</span>
             </div>
             <button
               type="button"
               onClick={() => setAiOpen((prev) => !prev)}
-              className="rounded-xl bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800"
+              className="rounded-sm bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-accent/85"
             >
               {aiOpen ? copy.aiCloseBtn : copy.aiOpenBtn}
             </button>
           </div>
 
           {aiOpen && (
-            <div className="mt-3.5 space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="mt-3.5 space-y-3 rounded-sm border border-border bg-card p-3.5">
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                 {aiMessages.map((item, idx) => (
                   <div
                     key={idx}
-                    className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
+                    className={`rounded-sm px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
                       item.role === "user"
-                        ? "ml-6 bg-slate-900 text-white"
-                        : "mr-4 border border-slate-200 bg-slate-50 text-slate-800"
+                        ? "ml-6 bg-accent text-white"
+                        : "mr-4 border border-border bg-muted text-foreground"
                     }`}
                   >
                     <div>{item.text}</div>
@@ -409,7 +409,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
                       <button
                         type="button"
                         onClick={() => handleApplyAiToSummary(item.text)}
-                        className="mt-2 text-xs font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900"
+                        className="mt-2 text-xs font-medium text-accent underline underline-offset-2 hover:text-foreground"
                       >
                         {copy.aiApplyBtn}
                       </button>
@@ -430,12 +430,12 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
                     }
                   }}
                   placeholder={copy.aiPlaceholder}
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-teal-600 sm:text-sm"
+                  className="flex-1 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-foreground outline-none focus:border-accent sm:text-sm"
                 />
                 <button
                   type="button"
                   onClick={handleAskAi}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 sm:text-sm"
+                  className="rounded-sm bg-accent px-4 py-2 text-xs font-medium text-white transition hover:bg-accent/85 sm:text-sm"
                 >
                   {copy.aiSendBtn}
                 </button>
@@ -447,7 +447,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-800">
+              <label className="block text-sm font-medium text-foreground">
                 {copy.nameLabel}
               </label>
               <input
@@ -456,12 +456,12 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={copy.namePlaceholder}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600"
+                className="mt-1.5 w-full rounded-sm border border-border px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-800">
+              <label className="block text-sm font-medium text-foreground">
                 {copy.emailInputLabel}
               </label>
               <input
@@ -470,19 +470,19 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={copy.emailPlaceholder}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600"
+                className="mt-1.5 w-full rounded-sm border border-border px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-accent"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-sm font-medium text-foreground">
               {copy.serviceLabel}
             </label>
             <select
               value={service}
               onChange={(e) => setService(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600"
+              className="mt-1.5 w-full rounded-sm border border-border bg-card px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-accent"
             >
               {copy.services.map((item) => (
                 <option key={item} value={item}>
@@ -493,7 +493,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-sm font-medium text-foreground">
               {copy.messageLabel}
             </label>
             <textarea
@@ -502,16 +502,16 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={copy.messagePlaceholder}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600"
+              className="mt-1.5 w-full rounded-sm border border-border px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-accent"
             />
           </div>
 
           {status !== "idle" && (
             <div
-              className={`rounded-xl border px-4 py-3 text-sm ${
+              className={`rounded-sm border px-4 py-3 text-sm ${
                 status === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                  : "border-rose-200 bg-rose-50 text-rose-900"
+                  ? "border-accent/50 bg-accent/10 text-foreground"
+                  : "border-destructive/50 bg-destructive/10 text-foreground"
               }`}
             >
               {feedback}
@@ -521,7 +521,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl btn-primary px-5 py-3 text-sm font-semibold text-white shadow-xs transition disabled:opacity-60"
+            className="rounded-sm btn-primary px-5 py-3 text-sm font-medium text-white transition disabled:opacity-60"
           >
             {submitting ? copy.submittingBtn : copy.submitBtn}
           </button>

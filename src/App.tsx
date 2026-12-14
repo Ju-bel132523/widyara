@@ -47,7 +47,31 @@ function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>("id");
+  const [lang, setLangState] = useState<Lang>(() => {
+    try {
+      const saved = localStorage.getItem("widyara-lang");
+      if (saved === "id" || saved === "en") return saved;
+    } catch {
+      /* storage unavailable */
+    }
+    return navigator.language?.toLowerCase().startsWith("id") ? "id" : "en";
+  });
+  const setLang = (next: Lang) => {
+    setLangState(next);
+    try {
+      localStorage.setItem("widyara-lang", next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title =
+      lang === "id"
+        ? "widyara.my.id — Solusi Digital & Sistem Operasional"
+        : "widyara.my.id — Digital Solutions & Business Systems";
+  }, [lang]);
   const initial = getInitialRoute();
   const [route, setRoute] = useState<PageRoute>(initial.route);
   const [demoSlug, setDemoSlug] = useState<DemoSlug | null>(initial.demoSlug);
@@ -127,31 +151,18 @@ export default function App() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-slate-50 text-slate-900">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip text-slate-900">
       <style>{`
-        @keyframes widyaraFloatSlow {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(18px, -22px, 0) scale(1.06); }
-        }
         @keyframes widyaraFadeUp {
           from { opacity: 0; transform: translate3d(0, 14px, 0); }
           to { opacity: 1; transform: translate3d(0, 0, 0); }
-        }
-        .widyara-blob {
-          animation: widyaraFloatSlow 11s ease-in-out infinite;
         }
         .widyara-page-enter {
           animation: widyaraFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
       `}</style>
 
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="widyara-blob absolute -top-28 -right-24 h-80 w-80 rounded-full bg-gradient-to-br from-blue-600/12 via-teal-500/12 to-emerald-500/10 blur-3xl" />
-        <div
-          className="widyara-blob absolute top-1/2 -left-28 h-72 w-72 rounded-full bg-gradient-to-tr from-emerald-500/10 via-teal-500/10 to-blue-700/10 blur-3xl"
-          style={{ animationDelay: "-5s" }}
-        />
-      </div>
+      <div className="bg-atmosphere pointer-events-none fixed inset-0 -z-10" />
 
       <Navbar
         lang={lang}

@@ -77,7 +77,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
             <button
               type="button"
               onClick={() => onNavigate("demo", service.slug)}
-              className="mt-6 flex w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition group-hover:bg-gradient-to-r group-hover:from-blue-700 group-hover:to-emerald-600"
+              className="mt-6 flex w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition group-hover:bg-teal-600"
             >
               <span>{copy.launchBtn}</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">

@@ -133,7 +133,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
           <button
             type="button"
             onClick={() => onNavigate("services", null)}
-            className="rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:opacity-95"
+            className="rounded-xl btn-primary px-5 py-3 text-sm font-semibold text-white shadow-xs transition"
           >
             {copy.ctaPrimary}
           </button>

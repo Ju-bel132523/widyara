@@ -521,7 +521,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl bg-gradient-to-r from-blue-700 via-teal-600 to-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60"
+            className="rounded-xl btn-primary px-5 py-3 text-sm font-semibold text-white shadow-xs transition disabled:opacity-60"
           >
             {submitting ? copy.submittingBtn : copy.submitBtn}
           </button>

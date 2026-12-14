@@ -151,7 +151,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip text-slate-900">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       <style>{`
         @keyframes widyaraFadeUp {
           from { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -162,7 +162,6 @@ export default function App() {
         }
       `}</style>
 
-      <div className="bg-atmosphere pointer-events-none fixed inset-0 -z-10" />
 
       <Navbar
         lang={lang}

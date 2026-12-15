@@ -163,13 +163,7 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
               className="flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-300"
             >
               <div>
-                <div>
-  <img
-    src={item.image}
-    alt={title}
-    loading="lazy"
-    className="mb-5 w-full rounded-lg object-contain"
-  />
+              <img src={item.image} alt={title} loading="lazy" className="mb-5 w-full rounded-lg object-contain"/>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90 font-mono">
                     {tag}

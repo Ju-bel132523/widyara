@@ -1,5 +1,13 @@
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
+import posImage from "../Assets/Services/kasir-pos.png";
+import websiteImage from "../Assets/Services/web.png";
+import landingImage from "../Assets/Services/landing-page.png";
+import chatbotCSImage from "../Assets/Services/ai-chatbot.png";
+import chatbotLeadsImage from "../Assets/Services/ai-leads.png";
+import clinicImage from "../Assets/Services/klinik.png";
+import hrisImage from "../Assets/Services/hris.png";
+import erpImage from "../Assets/Services/mini-erp.png";
 
 interface ServicesPageProps {
   lang: Lang;
@@ -9,6 +17,7 @@ interface ServicesPageProps {
 interface ServiceItem {
   titleId: string;
   titleEn: string;
+  image: string;
   tagId: string;
   tagEn: string;
   descId: string;
@@ -21,6 +30,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Aplikasi Kasir POS",
     titleEn: "POS Cashier System",
+    image: posImage
     tagId: "Retail & UMKM",
     tagEn: "Retail & SME",
     descId: "Kasir toko, kafe, dan UMKM dengan pemotongan stok otomatis dan riwayat transaksi di database D1.",
@@ -31,6 +41,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Web Development",
     titleEn: "Web Development",
+    image: websiteImage
     tagId: "Multipage",
     tagEn: "Multipage",
     descId: "Website profil perusahaan dan katalog produk cepat, responsif, dan siap SEO untuk pasar lokal maupun global.",
@@ -41,6 +52,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Landing Page",
     titleEn: "Landing Page",
+    image: websiteImage
     tagId: "Konversi",
     tagEn: "Conversion",
     descId: "Halaman kampanye dan promosi terfokus konversi dengan alur CTA jelas dan pelacakan prospek.",
@@ -51,6 +63,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Customer Service",
     titleEn: "AI Customer Service Chatbot",
+    image: chatbotCSImage
     tagId: "Asisten 24/7",
     tagEn: "24/7 Assistant",
     descId: "Asisten chat otomatis untuk menjawab pertanyaan umum, jadwal layanan, dan panduan pelanggan 24/7.",
@@ -61,6 +74,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Pencari Leads",
     titleEn: "AI Lead Generation Chatbot",
+    image: chatbotLeadsImage
     tagId: "Kualifikasi Prospek",
     tagEn: "Lead Qualification",
     descId: "Alur percakapan terarah untuk menyaring kebutuhan calon klien dan menyimpan kontak ke database.",
@@ -71,6 +85,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Sistem Manajemen Klinik",
     titleEn: "Clinic Management System",
+    image: clinicImage
     tagId: "Operasional Medis",
     tagEn: "Clinic Operations",
     descId: "Kelola antrean pasien, poli, dan status pemeriksaan klinik secara terstruktur di cloud.",
@@ -81,6 +96,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "HRIS",
     titleEn: "HRIS",
+    image: hrisImage
     tagId: "SDM & Kehadiran",
     tagEn: "People & Attendance",
     descId: "Pantau data karyawan, status kehadiran, dan alur tim dalam satu tampilan ringkas.",
@@ -91,6 +107,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Mini ERP Operasional",
     titleEn: "Operational Mini ERP",
+    image: erpImage
     tagId: "Operasional Terpadu",
     tagEn: "Integrated Operations",
     descId: "Gudang & sparepart, perawatan aset, serta keuangan & HR dalam satu sistem yang disesuaikan dengan alur kerja usaha Anda.",
@@ -146,6 +163,13 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
               className="flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-300"
             >
               <div>
+                <div>
+  <img
+    src={item.image}
+    alt={title}
+    loading="lazy"
+    className="mb-5 w-full rounded-lg object-contain"
+  />
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90 font-mono">
                     {tag}

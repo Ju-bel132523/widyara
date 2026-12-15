@@ -30,7 +30,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Aplikasi Kasir POS",
     titleEn: "POS Cashier System",
-    image: posImage
+    image: posImage,
     tagId: "Retail & UMKM",
     tagEn: "Retail & SME",
     descId: "Kasir toko, kafe, dan UMKM dengan pemotongan stok otomatis dan riwayat transaksi di database D1.",
@@ -41,7 +41,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Web Development",
     titleEn: "Web Development",
-    image: websiteImage
+    image: websiteImage,
     tagId: "Multipage",
     tagEn: "Multipage",
     descId: "Website profil perusahaan dan katalog produk cepat, responsif, dan siap SEO untuk pasar lokal maupun global.",
@@ -52,7 +52,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Landing Page",
     titleEn: "Landing Page",
-    image: websiteImage
+    image: websiteImage,
     tagId: "Konversi",
     tagEn: "Conversion",
     descId: "Halaman kampanye dan promosi terfokus konversi dengan alur CTA jelas dan pelacakan prospek.",
@@ -63,7 +63,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Customer Service",
     titleEn: "AI Customer Service Chatbot",
-    image: chatbotCSImage
+    image: chatbotCSImage,
     tagId: "Asisten 24/7",
     tagEn: "24/7 Assistant",
     descId: "Asisten chat otomatis untuk menjawab pertanyaan umum, jadwal layanan, dan panduan pelanggan 24/7.",
@@ -74,7 +74,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Pencari Leads",
     titleEn: "AI Lead Generation Chatbot",
-    image: chatbotLeadsImage
+    image: chatbotLeadsImage,
     tagId: "Kualifikasi Prospek",
     tagEn: "Lead Qualification",
     descId: "Alur percakapan terarah untuk menyaring kebutuhan calon klien dan menyimpan kontak ke database.",
@@ -85,7 +85,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Sistem Manajemen Klinik",
     titleEn: "Clinic Management System",
-    image: clinicImage
+    image: clinicImage,
     tagId: "Operasional Medis",
     tagEn: "Clinic Operations",
     descId: "Kelola antrean pasien, poli, dan status pemeriksaan klinik secara terstruktur di cloud.",
@@ -96,7 +96,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "HRIS",
     titleEn: "HRIS",
-    image: hrisImage
+    image: hrisImage,
     tagId: "SDM & Kehadiran",
     tagEn: "People & Attendance",
     descId: "Pantau data karyawan, status kehadiran, dan alur tim dalam satu tampilan ringkas.",
@@ -107,7 +107,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Mini ERP Operasional",
     titleEn: "Operational Mini ERP",
-    image: erpImage
+    image: erpImage,
     tagId: "Operasional Terpadu",
     tagEn: "Integrated Operations",
     descId: "Gudang & sparepart, perawatan aset, serta keuangan & HR dalam satu sistem yang disesuaikan dengan alur kerja usaha Anda.",

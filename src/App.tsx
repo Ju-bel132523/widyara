@@ -7,6 +7,7 @@ import { HrisDemoPage } from "./demos/HrisDemoPage";
 import { PosDemoPage } from "./demos/PosDemoPage";
 import { WebLandingDemoPage } from "./demos/WebLandingDemoPage";
 import { Lang } from "./data/i18n";
+import { ErpDemoPage } from "./demos/ErpDemoPage";
 import { ContactPage } from "./pages/ContactPage";
 import { DemoCatalogPage } from "./pages/DemoCatalogPage";
 import { HomePage } from "./pages/HomePage";
@@ -19,7 +20,8 @@ export type DemoSlug =
   | "chatbot-cs"
   | "chatbot-leads"
   | "klinik"
-  | "hris";
+  | "hris"
+  | "erp";
 
 const VALID_SLUGS: DemoSlug[] = [
   "kasir-pos",
@@ -29,6 +31,7 @@ const VALID_SLUGS: DemoSlug[] = [
   "chatbot-leads",
   "klinik",
   "hris",
+  "erp",
 ];
 
 function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
@@ -145,6 +148,8 @@ export default function App() {
         return <ClinicDemoPage lang={lang} onNavigate={navigate} />;
       case "hris":
         return <HrisDemoPage lang={lang} onNavigate={navigate} />;
+      case "erp":
+        return <ErpDemoPage lang={lang} onNavigate={navigate} />;
       default:
         return <DemoCatalogPage lang={lang} onNavigate={navigate} />;
     }
@@ -170,19 +175,21 @@ export default function App() {
         onNavigate={(r) => navigate(r, null)}
       />
 
-      <main
-        key={pageTransitionKey}
-        className="widyara-page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-10"
-      >
-        {route === "home" && <HomePage lang={lang} onNavigate={navigate} />}
-        {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
-        {route === "contact" && <ContactPage lang={lang} />}
-        {route === "demo" &&
-          (demoSlug ? (
-            renderDemoDetail(demoSlug)
-          ) : (
-            <DemoCatalogPage lang={lang} onNavigate={navigate} />
-          ))}
+      <main key={pageTransitionKey} className="widyara-page-enter w-full flex-1">
+        {route === "home" ? (
+          <HomePage lang={lang} onNavigate={navigate} />
+        ) : (
+          <div className="mx-auto w-full max-w-7xl px-6 py-10">
+            {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
+            {route === "contact" && <ContactPage lang={lang} />}
+            {route === "demo" &&
+              (demoSlug ? (
+                renderDemoDetail(demoSlug)
+              ) : (
+                <DemoCatalogPage lang={lang} onNavigate={navigate} />
+              ))}
+          </div>
+        )}
       </main>
 
       <Footer lang={lang} />

@@ -88,6 +88,16 @@ const SERVICES: ServiceItem[] = [
     pointsId: ["Direktori karyawan", "Status hadir / WFH / cuti", "Siap pengembangan modul lanjutan"],
     pointsEn: ["Employee directory", "Present / WFH / leave status", "Ready for module expansion"],
   },
+  {
+    titleId: "Mini ERP Operasional",
+    titleEn: "Operational Mini ERP",
+    tagId: "Operasional Terpadu",
+    tagEn: "Integrated Operations",
+    descId: "Gudang & sparepart, perawatan aset, serta keuangan & HR dalam satu sistem yang disesuaikan dengan alur kerja usaha Anda.",
+    descEn: "Warehouse & spare parts, asset maintenance, and finance & HR in one system tailored to your workflow.",
+    pointsId: ["Stok, PO & invoice barang", "Rekap HM, servis & job pending", "Cash request, piutang/hutang, absensi"],
+    pointsEn: ["Stock, POs & invoices", "Hour meter, service & pending jobs", "Cash requests, receivables/payables, attendance"],
+  },
 ];
 
 export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
@@ -111,10 +121,10 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
   return (
     <div className="space-y-8">
       <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
-        <span className="inline-flex rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
+        <span className="inline-flex rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
-        <h1 className="mt-4 text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
+        <h1 className="mt-4 text-[25px] leading-[30px] font-bold text-foreground sm:text-[40px] sm:leading-[48px]">
           {copy.title}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -137,12 +147,12 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90">
+                  <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90 font-mono">
                     {tag}
                   </span>
                 </div>
 
-                <h2 className="mt-4 text-xl font-medium text-foreground">{title}</h2>
+                <h2 className="mt-4 text-xl font-bold text-foreground">{title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
 
                 <ul className="mt-4 space-y-1.5 text-xs font-medium text-foreground/90">

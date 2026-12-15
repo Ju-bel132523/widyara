@@ -109,4 +109,18 @@ export const SERVICES: ServiceItem[] = [
       en: ["Team directory & status", "Attendance & leave preview", "Department summary"],
     },
   },
+  {
+    slug: "erp",
+    demoPath: "/demo/erp",
+    badge: { id: "Demo Interaktif", en: "Interactive Demo" },
+    title: { id: "Mini ERP Operasional", en: "Operational Mini ERP" },
+    summary: {
+      id: "Gudang & sparepart, perawatan aset, serta keuangan & HR dalam satu sistem yang disesuaikan dengan alur kerja usaha Anda.",
+      en: "Warehouse & spare parts, asset maintenance, and finance & HR in one system tailored to your workflow.",
+    },
+    features: {
+      id: ["Stok & PO barang", "Rekap HM & jadwal servis", "Cash request, piutang, absensi"],
+      en: ["Stock & purchase orders", "Hour meter & service schedule", "Cash requests, receivables, attendance"],
+    },
+  },
 ];

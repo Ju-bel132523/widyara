@@ -84,19 +84,19 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
         <button
           type="button"
           onClick={() => onNavigate("demo", null)}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900"
+          className="rounded-sm border border-border bg-card px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-foreground"
         >
           {copy.backHub}
         </button>
 
-        <span className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+        <span className="rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
       </div>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-9">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{copy.title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
+        <h1 className="text-[25px] leading-[30px] font-bold text-foreground">{copy.title}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {copy.subtitle}
         </p>
       </section>
@@ -104,21 +104,21 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleAddEmployee}
-          className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="space-y-3 rounded-lg border border-border bg-card p-6"
         >
-          <h2 className="text-lg font-bold text-slate-900">{copy.addEmpTitle}</h2>
+          <h2 className="text-lg font-bold text-foreground">{copy.addEmpTitle}</h2>
           <input
             type="text"
             required
             value={empName}
             onChange={(e) => setEmpName(e.target.value)}
             placeholder={copy.empPh}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
+            className="w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground"
           />
           <select
             value={empDept}
             onChange={(e) => setEmpDept(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
+            className="w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground"
           >
             <option value="Operasional">Operasional</option>
             <option value="Layanan">Layanan</option>
@@ -126,30 +126,30 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
           </select>
           <button
             type="submit"
-            className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white"
+            className="w-full rounded-sm btn-primary px-4 py-2.5 text-sm font-medium text-white"
           >
             {copy.addEmpBtn}
           </button>
         </form>
 
-        <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
-          <h2 className="text-lg font-bold text-slate-900">{copy.empTitle}</h2>
+        <section className="space-y-3 rounded-lg border border-border bg-card p-6 lg:col-span-2">
+          <h2 className="text-lg font-bold text-foreground">{copy.empTitle}</h2>
           <div className="space-y-2.5">
             {employees.map((emp) => (
               <div
                 key={emp.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4"
               >
                 <div>
-                  <p className="text-sm font-bold text-slate-900">{emp.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-foreground">{emp.name}</p>
+                  <p className="text-xs text-muted-foreground">
                     {emp.role} • {emp.dept}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => cycleAttendance(emp.id)}
-                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-teal-600 hover:text-teal-700"
+                  className="rounded-sm border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition hover:border-accent hover:text-foreground"
                 >
                   {emp.attendance} ↻
                 </button>

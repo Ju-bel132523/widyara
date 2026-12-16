@@ -30,10 +30,10 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
   return (
     <div className="space-y-9">
       <section className="rounded-lg border border-border bg-card p-7 sm:p-10">
-        <span className="inline-block rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
+        <span className="inline-block rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
-        <h1 className="mt-4 text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
+        <h1 className="mt-4 text-[25px] leading-[30px] font-bold text-foreground sm:text-[40px] sm:leading-[48px]">
           {copy.title}
         </h1>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">{copy.subtitle}</p>
@@ -47,7 +47,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-accent">
+                <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-accent font-mono">
                   {service.badge[lang]}
                 </span>
                 <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
@@ -55,7 +55,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
                 </span>
               </div>
 
-              <h2 className="mt-4 text-xl font-medium text-foreground">
+              <h2 className="mt-4 text-xl font-bold text-foreground">
                 {service.title[lang]}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -66,7 +66,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
                 {service.features[lang].map((feat) => (
                   <span
                     key={feat}
-                    className="rounded-sm border border-border bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+                    className="rounded-sm border border-border bg-muted px-2.5 py-1 text-xs text-muted-foreground font-mono"
                   >
                     {feat}
                   </span>

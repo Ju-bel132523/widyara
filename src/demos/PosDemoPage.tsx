@@ -245,24 +245,24 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
         <button
           type="button"
           onClick={() => onNavigate("demo", null)}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900"
+          className="rounded-sm border border-border bg-card px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-foreground"
         >
           {copy.backHub}
         </button>
 
-        <span className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+        <span className="rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
       </div>
 
       {!loggedIn ? (
-        <section className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-8">
-          <h1 className="text-2xl font-bold text-slate-900">{copy.loginTitle}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">{copy.loginDesc}</p>
+        <section className="mx-auto max-w-md rounded-lg border border-border bg-card p-7 sm:p-8">
+          <h1 className="text-2xl font-bold text-foreground">{copy.loginTitle}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.loginDesc}</p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-800">
+              <label className="block text-sm font-medium text-foreground">
                 {copy.userLabel}
               </label>
               <input
@@ -270,12 +270,12 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:bg-white"
+                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:bg-muted"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-800">
+              <label className="block text-sm font-medium text-foreground">
                 {copy.passLabel}
               </label>
               <input
@@ -283,16 +283,16 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:bg-white"
+                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:bg-muted"
               />
             </div>
 
-            <p className="rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-medium text-slate-600">
+            <p className="rounded-sm bg-muted px-3.5 py-2 text-xs font-medium text-muted-foreground font-mono">
               {copy.hint}
             </p>
 
             {loginError && (
-              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+              <p className="rounded-sm border border-destructive/50 bg-destructive/10 px-3.5 py-2 text-xs font-medium text-foreground">
                 {loginError}
               </p>
             )}
@@ -300,7 +300,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition disabled:opacity-60"
+              className="w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-60"
             >
               {loginLoading ? copy.loggingIn : copy.loginBtn}
             </button>
@@ -308,9 +308,9 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
         </section>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
-          <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
+          <section className="space-y-4 rounded-lg border border-border bg-card p-6 lg:col-span-2">
             <div className="flex items-center justify-between gap-2">
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-xl font-bold text-foreground">
                 {copy.catalogTitle} {loadingProducts ? "• ..." : ""}
               </h1>
               <button
@@ -320,7 +320,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
                   setCart([]);
                   setReceipt(null);
                 }}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono"
               >
                 {copy.logoutBtn}
               </button>
@@ -330,30 +330,30 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
               {products.map((prod) => (
                 <div
                   key={prod.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 p-4 transition hover:border-teal-500/50"
+                  className="flex flex-col justify-between rounded-lg border border-border p-4 transition hover:border-accent"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{prod.category}</span>
                       <span className="font-mono">{prod.sku}</span>
                     </div>
-                    <h2 className="mt-1.5 text-base font-bold text-slate-900">
+                    <h2 className="mt-1.5 text-base font-bold text-foreground">
                       {prod.name}
                     </h2>
-                    <p className="mt-1 text-sm font-semibold text-teal-700">
+                    <p className="mt-1 text-sm font-medium text-accent">
                       {formatRp(prod.price)}
                     </p>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs text-slate-600">
+                    <span className="text-xs text-muted-foreground">
                       {copy.stockLabel}: <strong>{prod.stock}</strong>
                     </span>
                     <button
                       type="button"
                       disabled={prod.stock <= 0}
                       onClick={() => addToCart(prod)}
-                      className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-40"
+                      className="rounded-sm bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-accent/85 disabled:opacity-40"
                     >
                       {copy.addBtn}
                     </button>
@@ -363,12 +363,12 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
             </div>
           </section>
 
-          <aside className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-            <h2 className="text-xl font-bold text-slate-900">{copy.cartTitle}</h2>
+          <aside className="space-y-4 rounded-lg border border-border bg-card p-6">
+            <h2 className="text-xl font-bold text-foreground">{copy.cartTitle}</h2>
 
             {receipt && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-                <p className="font-bold">{copy.paidMsg}</p>
+              <div className="rounded-lg border border-accent/50 bg-accent/10 p-4 text-sm text-foreground">
+                <p className="font-medium">{copy.paidMsg}</p>
                 <p className="mt-1 text-xs">
                   {copy.invoiceLabel}: <span className="font-mono">{receipt.invoiceNo}</span>
                 </p>
@@ -380,7 +380,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
             )}
 
             {cart.length === 0 ? (
-              <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">
                 {copy.emptyCart}
               </p>
             ) : (
@@ -388,11 +388,11 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
                 {cart.map(({ product, qty }) => (
                   <div
                     key={product.id}
-                    className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/80 p-3"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted p-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">{product.name}</p>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-sm font-medium text-foreground">{product.name}</p>
+                      <p className="text-xs text-muted-foreground">
                         {formatRp(product.price * qty)}
                       </p>
                     </div>
@@ -400,15 +400,15 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
                       <button
                         type="button"
                         onClick={() => updateQty(product.id, -1)}
-                        className="h-7 w-7 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700"
+                        className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-medium text-foreground/90"
                       >
                         -
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold">{qty}</span>
+                      <span className="w-6 text-center text-sm font-medium">{qty}</span>
                       <button
                         type="button"
                         onClick={() => updateQty(product.id, 1)}
-                        className="h-7 w-7 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700"
+                        className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-medium text-foreground/90"
                       >
                         +
                       </button>
@@ -419,13 +419,13 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
             )}
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <label className="block text-xs font-medium text-muted-foreground">
                 {copy.payMethod}
               </label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900"
+                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground"
               >
                 <option value="QRIS">QRIS</option>
                 <option value="Tunai">Tunai / Cash</option>
@@ -433,9 +433,9 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
               </select>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-              <span className="text-sm font-semibold text-slate-600">{copy.totalLabel}</span>
-              <span className="text-lg font-bold text-slate-900">
+            <div className="flex items-center justify-between border-t border-border pt-4">
+              <span className="text-sm font-medium text-muted-foreground">{copy.totalLabel}</span>
+              <span className="text-lg font-medium text-foreground">
                 {formatRp(totalAmount)}
               </span>
             </div>
@@ -444,7 +444,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
               type="button"
               disabled={!cart.length || checkingOut}
               onClick={handleCheckout}
-              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition disabled:opacity-50"
+              className="w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-50"
             >
               {checkingOut ? copy.checkoutBusy : copy.checkoutBtn}
             </button>

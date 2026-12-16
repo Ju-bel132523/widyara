@@ -116,29 +116,29 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
         <button
           type="button"
           onClick={() => onNavigate("demo", null)}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900"
+          className="rounded-sm border border-border bg-card px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-foreground"
         >
           {copy.backHub}
         </button>
 
-        <span className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+        <span className="rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
       </div>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-9">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{copy.title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
+        <h1 className="text-[25px] leading-[30px] font-bold text-foreground">{copy.title}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {copy.subtitle}
         </p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
-          <h2 className="text-xl font-bold text-slate-900">{copy.simTitle}</h2>
+        <section className="space-y-5 rounded-lg border border-border bg-card p-6 lg:col-span-2">
+          <h2 className="text-xl font-bold text-foreground">{copy.simTitle}</h2>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-muted-foreground">
               {copy.tierLabel}
             </p>
             <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
@@ -147,14 +147,14 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
                   key={tierKey}
                   type="button"
                   onClick={() => setSelectedTier(tierKey)}
-                  className={`rounded-2xl border p-4 text-left transition ${
+                  className={`rounded-lg border p-4 text-left transition ${
                     selectedTier === tierKey
-                      ? "border-teal-600 bg-teal-50/60 ring-1 ring-teal-600"
-                      : "border-slate-200 bg-white hover:border-slate-400"
+                      ? "border-accent bg-accent/10 ring-1 ring-accent"
+                      : "border-border bg-card hover:border-muted-foreground"
                   }`}
                 >
-                  <p className="text-sm font-bold text-slate-900">{copy.tiers[tierKey]}</p>
-                  <p className="mt-1 text-xs font-semibold text-teal-700">
+                  <p className="text-sm font-medium text-foreground">{copy.tiers[tierKey]}</p>
+                  <p className="mt-1 text-xs font-medium text-accent">
                     {formatRp(basePriceMap[tierKey])}
                   </p>
                 </button>
@@ -162,47 +162,47 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-slate-100 pt-4">
-            <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200 p-3.5 text-sm">
-              <span className="font-medium text-slate-800">{copy.optLang}</span>
+          <div className="space-y-3 border-t border-border pt-4">
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border p-3.5 text-sm">
+              <span className="font-medium text-foreground">{copy.optLang}</span>
               <input
                 type="checkbox"
                 checked={includeBilingual}
                 onChange={(e) => setIncludeBilingual(e.target.checked)}
-                className="h-4 w-4 accent-teal-600"
+                className="h-4 w-4 accent-accent"
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200 p-3.5 text-sm">
-              <span className="font-medium text-slate-800">{copy.optForm}</span>
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border p-3.5 text-sm">
+              <span className="font-medium text-foreground">{copy.optForm}</span>
               <input
                 type="checkbox"
                 checked={includeLeadForm}
                 onChange={(e) => setIncludeLeadForm(e.target.checked)}
-                className="h-4 w-4 accent-teal-600"
+                className="h-4 w-4 accent-accent"
               />
             </label>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-lg border border-border bg-muted p-5">
+            <p className="text-xs font-medium text-muted-foreground">
               {copy.estLabel}
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-medium text-foreground">
               {formatRp(estimatedPrice)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">{copy.estNote}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{copy.estNote}</p>
           </div>
         </section>
 
-        <aside className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+        <aside className="flex flex-col justify-between rounded-lg border border-border bg-card p-6">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{copy.previewTitle}</h2>
-            <ul className="mt-4 space-y-3 text-sm text-slate-700">
+            <h2 className="text-lg font-bold text-foreground">{copy.previewTitle}</h2>
+            <ul className="mt-4 space-y-3 text-sm text-foreground/90">
               {copy.previewItems.map((item) => (
                 <li
                   key={item}
-                  className="rounded-xl border border-slate-100 bg-slate-50/80 p-3"
+                  className="rounded-sm border border-border bg-muted p-3"
                 >
                   {item}
                 </li>
@@ -214,7 +214,7 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
             <button
               type="button"
               onClick={() => onNavigate("contact", null)}
-              className="w-full rounded-xl btn-primary px-4 py-3 text-sm font-semibold text-white transition"
+              className="w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition"
             >
               {copy.goContact}
             </button>
@@ -222,7 +222,7 @@ export function WebLandingDemoPage({ mode, lang, onNavigate }: WebLandingDemoPag
               href={`https://wa.me/${CONTACT_WA_INTL}`}
               target="_blank"
               rel="noreferrer"
-              className="flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-teal-600 hover:text-teal-700"
+              className="flex w-full items-center justify-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-accent hover:text-foreground"
             >
               {copy.waBtn}
             </a>

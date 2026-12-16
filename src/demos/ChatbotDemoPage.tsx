@@ -207,25 +207,25 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
         <button
           type="button"
           onClick={() => onNavigate("demo", null)}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900"
+          className="rounded-sm border border-border bg-card px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-foreground"
         >
           {copy.backHub}
         </button>
 
-        <span className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+        <span className="rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
       </div>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs sm:p-9">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{copy.title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+      <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
+        <h1 className="text-[25px] leading-[30px] font-bold text-foreground">{copy.title}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {copy.subtitle}
         </p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-2">
+        <section className="flex flex-col justify-between rounded-lg border border-border bg-card p-5 sm:p-6 lg:col-span-2">
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
               {copy.quickPrompts.map((qp) => (
@@ -233,24 +233,24 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
                   key={qp}
                   type="button"
                   onClick={() => sendMessage(qp)}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-teal-600 hover:bg-teal-50/60 hover:text-teal-800"
+                  className="rounded-sm border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground/90 transition hover:border-accent hover:bg-muted hover:text-foreground font-mono"
                 >
                   {qp}
                 </button>
               ))}
             </div>
 
-            <div className="max-h-80 space-y-3 overflow-y-auto rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+            <div className="max-h-80 space-y-3 overflow-y-auto rounded-lg border border-border bg-muted p-4">
               {messages.map((m) => (
                 <div
                   key={m.id}
                   className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[82%] rounded-lg px-4 py-2.5 text-sm leading-relaxed ${
                       m.sender === "user"
                         ? "btn-primary text-white"
-                        : "border border-slate-200 bg-white text-slate-800"
+                        : "border border-border bg-card text-foreground"
                     }`}
                   >
                     {m.text}
@@ -266,11 +266,11 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={copy.inputPlaceholder}
-              className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:bg-white"
+              className="flex-1 rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:bg-muted"
             />
             <button
               type="submit"
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700"
+              className="rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent/85"
             >
               {copy.sendBtn}
             </button>
@@ -281,10 +281,10 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
           {isLeads && (
             <form
               onSubmit={handleSaveLead}
-              className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs"
+              className="space-y-3 rounded-lg border border-border bg-card p-6"
             >
-              <h2 className="text-lg font-bold text-slate-900">{copy.leadBoxTitle}</h2>
-              <p className="text-xs leading-relaxed text-slate-600">{copy.leadBoxDesc}</p>
+              <h2 className="text-lg font-bold text-foreground">{copy.leadBoxTitle}</h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">{copy.leadBoxDesc}</p>
 
               <input
                 type="text"
@@ -292,7 +292,7 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
                 value={leadName}
                 onChange={(e) => setLeadName(e.target.value)}
                 placeholder={copy.namePh}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground"
               />
               <input
                 type="text"
@@ -300,22 +300,22 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
                 value={leadWa}
                 onChange={(e) => setLeadWa(e.target.value)}
                 placeholder={copy.waPh}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground"
               />
               <input
                 type="text"
                 value={leadNeed}
                 onChange={(e) => setLeadNeed(e.target.value)}
                 placeholder={copy.needPh}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground"
               />
 
               {leadStatus && (
                 <p
-                  className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                  className={`rounded-sm px-3 py-2 text-xs font-medium ${
                     leadStatus.type === "ok"
-                      ? "bg-emerald-50 text-emerald-800"
-                      : "bg-rose-50 text-rose-800"
+                      ? "bg-accent/10 text-foreground"
+                      : "bg-destructive/10 text-foreground"
                   }`}
                 >
                   {leadStatus.text}
@@ -325,26 +325,26 @@ export function ChatbotDemoPage({ mode, lang, onNavigate }: ChatbotDemoPageProps
               <button
                 type="submit"
                 disabled={savingLead}
-                className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
+                className="w-full rounded-sm btn-primary px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-60"
               >
                 {savingLead ? copy.savingLead : copy.saveLeadBtn}
               </button>
             </form>
           )}
 
-          <div className="space-y-2.5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="space-y-2.5 rounded-lg border border-border bg-card p-6">
             <a
               href={`https://wa.me/${CONTACT_WA_INTL}`}
               target="_blank"
               rel="noreferrer"
-              className="flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+              className="flex w-full items-center justify-center rounded-sm bg-accent px-4 py-3 text-sm font-medium text-white transition hover:bg-accent/85"
             >
               {copy.waHandover}
             </a>
             <button
               type="button"
               onClick={() => onNavigate("contact", null)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-900"
+              className="w-full rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-foreground"
             >
               {copy.goContact}
             </button>

@@ -1,13 +1,12 @@
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
-import posImage from "../Assets/Services/kasir-pos.png";
-import websiteImage from "../Assets/Services/web.png";
-import landingImage from "../Assets/Services/landing-page.png";
-import chatbotCSImage from "../Assets/Services/ai-chatbot.png";
-import chatbotLeadsImage from "../Assets/Services/ai-leads.png";
-import clinicImage from "../Assets/Services/klinik.png";
-import hrisImage from "../Assets/Services/hris.png";
-import erpImage from "../Assets/Services/mini-erp.png";
+import posImage from "../Assets/Services/kasir-pos.webp";
+import websiteImage from "../Assets/Services/web.webp";
+import chatbotCSImage from "../Assets/Services/ai-chatbot.webp";
+import chatbotLeadsImage from "../Assets/Services/ai-leads.webp";
+import clinicImage from "../Assets/Services/klinik.webp";
+import hrisImage from "../Assets/Services/hris.webp";
+import erpImage from "../Assets/Services/mini-erp.webp";
 
 interface ServicesPageProps {
   lang: Lang;

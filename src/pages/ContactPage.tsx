@@ -316,11 +316,11 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
   return (
     <div className="space-y-8">
       <section className="rounded-lg border border-border bg-card p-7 sm:p-10">
-        <span className="inline-flex rounded-sm border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
+        <span className="inline-flex rounded-sm border border-accent/30 bg-mist-blue px-3.5 py-1 text-xs font-medium text-accent font-mono uppercase">
           {copy.badge}
         </span>
 
-        <h1 className="mt-4 max-w-3xl text-[25px] leading-[30px] font-medium text-foreground sm:text-[40px] sm:leading-[48px]">
+        <h1 className="mt-4 max-w-3xl text-[25px] leading-[30px] font-bold text-foreground sm:text-[40px] sm:leading-[48px]">
           {copy.title}
         </h1>
 
@@ -363,7 +363,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
       <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-medium text-foreground">{copy.formTitle}</h2>
+            <h2 className="text-xl font-bold text-foreground">{copy.formTitle}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{copy.formDesc}</p>
           </div>
           <button

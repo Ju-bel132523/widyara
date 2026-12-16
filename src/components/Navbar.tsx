@@ -10,14 +10,28 @@ interface NavbarProps {
   onNavigate: (route: PageRoute) => void;
 }
 
+const UTILITY = {
+  id: {
+    left: "WIDYARA DIGITAL SOLUSINDO — SISTEM OPERASIONAL & WEB",
+    right: "STATUS: TERSEDIA UNTUK PROYEK BARU (ID | EN)",
+    cta: "Mulai Konsultasi",
+  },
+  en: {
+    left: "WIDYARA DIGITAL SOLUSINDO — OPERATIONAL SYSTEMS & WEB",
+    right: "STATUS: AVAILABLE FOR NEW PROJECTS (ID | EN)",
+    cta: "Start a Consultation",
+  },
+};
+
 export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
   const t = TRANSLATIONS[lang].nav;
+  const u = UTILITY[lang];
   const [open, setOpen] = useState(false);
 
   const items: { key: PageRoute; label: string }[] = [
     { key: "home", label: t.home },
-    { key: "demo", label: t.demo },
     { key: "services", label: t.services },
+    { key: "demo", label: t.demo },
     { key: "contact", label: t.contact },
   ];
 
@@ -27,95 +41,114 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <button
-          type="button"
-          onClick={() => go("home")}
-          className="text-left text-base font-medium text-foreground"
-        >
-          widyara<span className="text-accent">.my.id</span>
-        </button>
-
-        <nav className="hidden items-center gap-2 md:flex">
-          {items.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => go(item.key)}
-              className={`rounded-sm px-3 py-1.5 text-sm font-medium transition ${
-                route === item.key
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-sm border border-border bg-muted p-0.5 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => onToggleLang("id")}
-              aria-pressed={lang === "id"}
-              className={`rounded-md px-2.5 py-1 ${
-                lang === "id" ? "bg-card text-foreground" : "text-muted-foreground"
-              }`}
-            >
-              ID
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleLang("en")}
-              aria-pressed={lang === "en"}
-              className={`rounded-md px-2.5 py-1 ${
-                lang === "en" ? "bg-card text-foreground" : "text-muted-foreground"
-              }`}
-            >
-              EN
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Menu"
-            aria-expanded={open}
-            className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-foreground md:hidden"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {open ? (
-                <path d="M6 6l12 12M18 6L6 18" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              )}
-            </svg>
-          </button>
+    <>
+      <div className="border-b border-border bg-muted">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-2 font-mono text-[11px] text-muted-foreground">
+          <span className="truncate">{u.left}</span>
+          <span className="hidden shrink-0 md:inline">{u.right}</span>
         </div>
       </div>
 
-      {open && (
-        <nav className="border-t border-border bg-card px-4 py-3 md:hidden">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1">
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-4">
+          <button
+            type="button"
+            onClick={() => go("home")}
+            className="font-display text-xl font-bold tracking-tight text-foreground"
+          >
+            widyara<span className="text-accent">.my.id</span>
+          </button>
+
+          <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
             {items.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => go(item.key)}
-                className={`rounded-sm px-3 py-2.5 text-left text-sm font-medium transition ${
+                className={`transition ${
                   route === item.key
-                    ? "bg-muted text-foreground"
-                    : "text-foreground/90 hover:bg-muted"
+                    ? "font-semibold text-accent"
+                    : "hover:text-foreground"
                 }`}
               >
                 {item.label}
               </button>
             ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <div className="flex border border-border bg-muted font-mono text-xs">
+              <button
+                type="button"
+                onClick={() => onToggleLang("id")}
+                aria-pressed={lang === "id"}
+                className={`px-2.5 py-1 ${
+                  lang === "id" ? "bg-foreground text-white" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleLang("en")}
+                aria-pressed={lang === "en"}
+                className={`px-2.5 py-1 ${
+                  lang === "en" ? "bg-foreground text-white" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => go("contact")}
+              className="btn-primary label-mono hidden px-4 py-2 md:inline-flex md:items-center"
+            >
+              {u.cta}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Menu"
+              aria-expanded={open}
+              className="flex h-9 w-9 items-center justify-center border border-border text-foreground md:hidden"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
           </div>
-        </nav>
-      )}
-    </header>
+        </div>
+
+        {open && (
+          <nav className="border-t border-border bg-background md:hidden">
+            <div className="mx-auto flex max-w-7xl flex-col divide-y divide-border px-6">
+              {items.map((item, i) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => go(item.key)}
+                  className={`flex items-center justify-between py-3.5 text-left text-sm font-medium ${
+                    route === item.key ? "text-accent" : "text-foreground"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => go("contact")}
+                className="btn-primary label-mono my-4 px-4 py-3"
+              >
+                {u.cta}
+              </button>
+            </div>
+          </nav>
+        )}
+      </header>
+    </>
   );
 }

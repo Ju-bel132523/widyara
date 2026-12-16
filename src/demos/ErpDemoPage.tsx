@@ -183,44 +183,34 @@ export function ErpDemoPage({ lang, onNavigate }: ErpDemoPageProps) {
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="border border-border bg-card p-6 lg:col-span-2">
             <h2 className="text-lg font-bold text-foreground">{copy.partsTitle}</h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-foreground font-mono text-[11px] text-muted-foreground uppercase">
-                    {copy.cols.map((c) => (
-                      <th key={c} className="py-2 pr-3 font-semibold">{c}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {parts.map((p) => (
-                    <tr key={p.pn}>
-                      <td className="py-3 pr-3 font-mono text-xs text-accent">{p.pn}</td>
-                      <td className="py-3 pr-3 font-medium text-foreground">{lang === "id" ? p.id : p.en}</td>
-                      <td className="py-3 pr-3 font-mono">
-                        <span className={p.stock < p.min ? "bg-amber-tint px-2 py-0.5 font-bold text-amber" : ""}>
-                          {p.stock}
-                        </span>
-                        {p.stock < p.min && (
-                          <span className="ml-2 font-mono text-[10px] text-amber">{copy.low}</span>
-                        )}
-                      </td>
-                      <td className="py-3 pr-3 font-mono text-muted-foreground">{p.min}</td>
-                      <td className="py-3 pr-3 font-mono text-muted-foreground">{p.loc}</td>
-                      <td className="py-3">
-                        <div className="flex gap-1.5">
-                          <button type="button" onClick={() => moveStock(p.pn, 1)} className="border border-border px-2 py-1 font-mono text-xs hover:bg-muted">
-                            {copy.inBtn}
-                          </button>
-                          <button type="button" onClick={() => moveStock(p.pn, -1)} className="border border-border px-2 py-1 font-mono text-xs hover:bg-muted">
-                            {copy.outBtn}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-4 divide-y divide-border">
+              {parts.map((p) => (
+                <div key={p.pn} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-accent">{p.pn}</p>
+                    <p className="text-sm font-medium text-foreground">{lang === "id" ? p.id : p.en}</p>
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
+                      {copy.cols[3]} {p.min} · {copy.cols[4]} {p.loc}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`px-2 py-0.5 font-mono text-xs font-bold ${
+                        p.stock < p.min ? "bg-amber-tint text-amber" : "border border-border bg-muted text-foreground"
+                      }`}
+                    >
+                      {copy.cols[2]} {p.stock}
+                    </span>
+                    {p.stock < p.min && <span className="font-mono text-[10px] text-amber">{copy.low}</span>}
+                    <button type="button" onClick={() => moveStock(p.pn, 1)} className="border border-border px-3 py-1.5 font-mono text-xs hover:bg-muted">
+                      {copy.inBtn}
+                    </button>
+                    <button type="button" onClick={() => moveStock(p.pn, -1)} className="border border-border px-3 py-1.5 font-mono text-xs hover:bg-muted">
+                      {copy.outBtn}
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
 

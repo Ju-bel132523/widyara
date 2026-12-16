@@ -8,22 +8,21 @@ export function Footer({ lang }: FooterProps) {
   const t = TRANSLATIONS[lang].footer;
 
   return (
-    <footer className="border-t border-border bg-muted">
-      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center">
-        <div>
-          <p className="font-medium text-foreground">widyara.my.id</p>
-          <p className="mt-1">{t.desc}</p>
-        </div>
-        <div className="space-y-1 sm:text-right">
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-muted-foreground">
+        <p>
+          <strong className="text-foreground">Widyara Digital Solusindo</strong> — {t.desc}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono">
           <a
             href={`https://wa.me/${CONTACT_WA_INTL}`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-accent hover:underline"
+            className="font-semibold text-accent hover:underline"
           >
             WhatsApp: {CONTACT_WA}
           </a>
-          <p className="text-xs text-muted-foreground">© 2026 widyara.my.id. {t.rights}</p>
+          <span>© 2026 widyara.my.id. {t.rights}</span>
         </div>
       </div>
     </footer>

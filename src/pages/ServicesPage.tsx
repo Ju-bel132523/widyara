@@ -135,6 +135,7 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
     },
   }[lang];
 
+  
   return (
     <div className="space-y-8">
       <section className="rounded-lg border border-border bg-card p-7 sm:p-9">
@@ -162,47 +163,50 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
               data-reveal
               className="flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-300"
             >
-              
-<div>
-  <img
-    src={item.image}
-    alt={title}
-    loading="lazy"
-    className="mb-5 w-full rounded-lg object-contain"
-  />
+              <div>
+                <img
+                  src={item.image}
+                  alt={title}
+                  loading="lazy"
+                  className="mb-5 w-full rounded-lg object-contain"
+                />
 
-  <div className="flex items-center justify-between gap-2">
-    <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90 font-mono">
-      {tag}
-    </span>
-  </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-sm bg-muted px-3 py-1 text-xs font-medium text-foreground/90 font-mono">
+                    {tag}
+                  </span>
+                </div>
 
-  <h2 className="mt-4 text-xl font-bold text-foreground">
-    {title}
-  </h2>
+                <h2 className="mt-4 text-xl font-bold text-foreground">
+                  {title}
+                </h2>
 
-  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-    {desc}
-  </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {desc}
+                </p>
 
-  <ul className="mt-4 space-y-1.5 text-xs font-medium text-foreground/90">
-    {points.map((pt) => (
-      <li key={pt} className="rounded-lg bg-muted px-3 py-1.5">
-        • {pt}
-      </li>
-    ))}
-  </ul>
+                <ul className="mt-4 space-y-1.5 text-xs font-medium text-foreground/90">
+                  {points.map((pt) => (
+                    <li key={pt} className="rounded-lg bg-muted px-3 py-1.5">
+                      • {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-  <div className="mt-6">
-    <button
-      type="button"
-      onClick={() => onNavigate("contact", null)}
-      className="w-full rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent/85"
-    >
-      {copy.ctaPackage}
-    </button>
-  </div>
-</div>
-
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("contact", null)}
+                  className="w-full rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent/85"
+                >
+                  {copy.ctaPackage}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
   );
 }

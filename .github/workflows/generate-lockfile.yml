@@ -1,5 +1,4 @@
-
-name: Generate package-lock.json
+name: Apply update zip
 
 on:
   workflow_dispatch:
@@ -8,9 +7,8 @@ permissions:
   contents: write
 
 jobs:
-  generate-lockfile:
+  apply:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,16 +17,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
 
-      - name: Generate lockfile
-        run: npm install --package-lock-only
+      - name: Unpack update.zip
+        run: |
+          set -e
+          test -f update.zip
+          rm -rf /tmp/upd && mkdir /tmp/upd
+          unzip -q update.zip -d /tmp/upd
+          rm -f src/components/HeroMockup.tsx
+          rsync -a --exclude '.github' --exclude 'package-lock.json' /tmp/upd/widyara-main/ ./
+          rm -f update.zip
 
-      - name: Commit package-lock.json
+      - name: Build check
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git diff --cached --quiet || git commit -m "Generate package-lock.json"
+          git add -A
+          git commit -m "Apply update.zip" || echo "Nothing to commit"
           git push
           

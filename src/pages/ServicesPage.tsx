@@ -1,12 +1,6 @@
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
-import posImage from "../Assets/Services/kasir-pos.webp";
-import websiteImage from "../Assets/Services/web.webp";
-import chatbotCSImage from "../Assets/Services/ai-chatbot.webp";
-import chatbotLeadsImage from "../Assets/Services/ai-leads.webp";
-import clinicImage from "../Assets/Services/klinik.webp";
-import hrisImage from "../Assets/Services/hris.webp";
-import erpImage from "../Assets/Services/mini-erp.webp";
+import { pickImage } from "../data/images";
 
 interface ServicesPageProps {
   lang: Lang;
@@ -16,7 +10,8 @@ interface ServicesPageProps {
 interface ServiceItem {
   titleId: string;
   titleEn: string;
-  image: string;
+  imageKey: string;
+  imageFallback?: string;
   tagId: string;
   tagEn: string;
   descId: string;
@@ -29,7 +24,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Aplikasi Kasir POS",
     titleEn: "POS Cashier System",
-    image: posImage,
+    imageKey: "kasir-pos",
     tagId: "Retail & UMKM",
     tagEn: "Retail & SME",
     descId: "Kasir toko, kafe, dan UMKM dengan pemotongan stok otomatis dan riwayat transaksi di database D1.",
@@ -40,7 +35,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Web Development",
     titleEn: "Web Development",
-    image: websiteImage,
+    imageKey: "web",
     tagId: "Multipage",
     tagEn: "Multipage",
     descId: "Website profil perusahaan dan katalog produk cepat, responsif, dan siap SEO untuk pasar lokal maupun global.",
@@ -51,7 +46,8 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Landing Page",
     titleEn: "Landing Page",
-    image: websiteImage,
+    imageKey: "landing-page",
+    imageFallback: "web",
     tagId: "Konversi",
     tagEn: "Conversion",
     descId: "Halaman kampanye dan promosi terfokus konversi dengan alur CTA jelas dan pelacakan prospek.",
@@ -62,7 +58,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Customer Service",
     titleEn: "AI Customer Service Chatbot",
-    image: chatbotCSImage,
+    imageKey: "ai-chatbot",
     tagId: "Asisten 24/7",
     tagEn: "24/7 Assistant",
     descId: "Asisten chat otomatis untuk menjawab pertanyaan umum, jadwal layanan, dan panduan pelanggan 24/7.",
@@ -73,7 +69,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "AI Chatbot Pencari Leads",
     titleEn: "AI Lead Generation Chatbot",
-    image: chatbotLeadsImage,
+    imageKey: "ai-leads",
     tagId: "Kualifikasi Prospek",
     tagEn: "Lead Qualification",
     descId: "Alur percakapan terarah untuk menyaring kebutuhan calon klien dan menyimpan kontak ke database.",
@@ -84,7 +80,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Sistem Manajemen Klinik",
     titleEn: "Clinic Management System",
-    image: clinicImage,
+    imageKey: "klinik",
     tagId: "Operasional Medis",
     tagEn: "Clinic Operations",
     descId: "Kelola antrean pasien, poli, dan status pemeriksaan klinik secara terstruktur di cloud.",
@@ -95,7 +91,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "HRIS",
     titleEn: "HRIS",
-    image: hrisImage,
+    imageKey: "hris",
     tagId: "SDM & Kehadiran",
     tagEn: "People & Attendance",
     descId: "Pantau data karyawan, status kehadiran, dan alur tim dalam satu tampilan ringkas.",
@@ -106,7 +102,7 @@ const SERVICES: ServiceItem[] = [
   {
     titleId: "Mini ERP Operasional",
     titleEn: "Operational Mini ERP",
-    image: erpImage,
+    imageKey: "mini-erp",
     tagId: "Operasional Terpadu",
     tagEn: "Integrated Operations",
     descId: "Gudang & sparepart, perawatan aset, serta keuangan & HR dalam satu sistem yang disesuaikan dengan alur kerja usaha Anda.",
@@ -164,7 +160,7 @@ export function ServicesPage({ lang, onNavigate }: ServicesPageProps) {
             >
               <div>
                 <img
-                  src={item.image}
+                  src={pickImage(item.imageKey, item.imageFallback, lang)}
                   alt={title}
                   loading="lazy"
                   className="mb-5 w-full rounded-lg object-contain"

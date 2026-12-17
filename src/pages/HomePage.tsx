@@ -1,5 +1,6 @@
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
+import { PosterCarousel } from "../components/PosterCarousel";
 
 interface HomePageProps {
   lang: Lang;
@@ -154,57 +155,11 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          {/* Matriks 2x2 */}
-          <div className="grid bg-muted sm:grid-cols-2 lg:col-span-6">
-            {copy.modules.map((m, i) => {
-              const amber = i === 1;
-              const bg = i === 1 ? "bg-mist-blue/60" : i === 2 ? "bg-muted" : "bg-card";
-              const borders =
-                i === 0
-                  ? "border-b sm:border-r"
-                  : i === 1
-                    ? "border-b"
-                    : i === 2
-                      ? "border-b sm:border-b-0 sm:border-r"
-                      : "";
-              return (
-                <button
-                  key={m.label}
-                  type="button"
-                  onClick={() =>
-                    onNavigate("demo", (["kasir-pos", "chatbot-cs", "klinik", "hris"] as DemoSlug[])[i])
-                  }
-                  className={`flex flex-col justify-between border-border p-7 text-left transition hover:bg-mist-blue ${bg} ${borders}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className={`font-mono text-xs font-semibold ${amber ? "text-amber" : "text-accent"}`}>
-                        {m.label}
-                      </span>
-                      {i < 2 && <span className={`h-2 w-2 ${amber ? "bg-amber" : "bg-accent"}`} />}
-                    </div>
-                    <h2 className="mt-3 font-display text-lg font-bold text-foreground">{m.title}</h2>
-                    <p className="mt-1 text-xs text-muted-foreground">{m.sub}</p>
-                  </div>
-                  <div className="mt-6 flex items-center justify-between border-t border-border pt-3 font-mono text-xs">
-                    <span className={m.v ? "text-muted-foreground" : "text-[11px] text-accent"}>{m.k}</span>
-                    {m.v && (
-                      <span
-                        className={
-                          i === 2
-                            ? "bg-amber-tint px-2 py-0.5 font-bold text-amber"
-                            : i === 3
-                              ? "font-bold text-accent"
-                              : "font-bold text-foreground"
-                        }
-                      >
-                        {m.v}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+          {/* Carousel poster layanan */}
+          <div className="bg-muted p-4 sm:p-6 lg:col-span-6 lg:flex lg:items-center">
+            <div className="w-full">
+              <PosterCarousel lang={lang} onNavigate={onNavigate} />
+            </div>
           </div>
         </div>
       </section>

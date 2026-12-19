@@ -1,3 +1,5 @@
+
+import { useEffect, useRef } from "react";
 import { DemoSlug, PageRoute } from "../App";
 import { Lang } from "../data/i18n";
 import { PosterCarousel } from "../components/PosterCarousel";
@@ -5,6 +7,48 @@ import { PosterCarousel } from "../components/PosterCarousel";
 interface HomePageProps {
   lang: Lang;
   onNavigate: (route: PageRoute, slug?: DemoSlug | null) => void;
+}
+
+// Memuat library eksternal Vanta.js dan Three.js
+declare global {
+  interface Window {
+    THREE?: any;
+    VANTA?: {
+      DOTS?: (options: any) => { destroy: () => void };
+    };
+  }
+}
+
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${src}"]`
+    );
+
+    if (existing) {
+      if (existing.dataset.loaded === "true") {
+        resolve();
+        return;
+      }
+
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(), { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      resolve();
+    };
+
+    script.onerror = () => reject(new Error(`Gagal memuat ${src}`));
+
+    document.head.appendChild(script);
+  });
 }
 
 const SHOWCASE_SERVICES = [
@@ -71,6 +115,62 @@ const SHOWCASE_SERVICES = [
 ];
 
 export function HomePage({ lang, onNavigate }: HomePageProps) {
+  const heroBackgroundRef = useRef<HTMLDivElement>(null);
+
+  // Inisialisasi animasi Vanta DOTS
+  useEffect(() => {
+    let cancelled = false;
+    let effect: { destroy: () => void } | null = null;
+
+    async function initializeVanta() {
+      try {
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"
+        );
+
+        await loadScript(
+          "https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.dots.min.js"
+        );
+
+        if (
+          cancelled ||
+          !heroBackgroundRef.current ||
+          !window.THREE ||
+          !window.VANTA?.DOTS
+        ) {
+          return;
+        }
+
+        effect = window.VANTA.DOTS({
+          el: heroBackgroundRef.current,
+          THREE: window.THREE,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200,
+          minWidth: 200,
+          scale: 1,
+          scaleMobile: 0.7,
+          color: 0x2563eb,
+          color2: 0x38bdf8,
+          backgroundColor: 0xf8fbff,
+          size: 2,
+          spacing: 30,
+          showLines: false,
+        });
+      } catch (error) {
+        console.warn("Vanta DOTS tidak dapat dimuat:", error);
+      }
+    }
+
+    initializeVanta();
+
+    return () => {
+      cancelled = true;
+      effect?.destroy();
+    };
+  }, []);
+
   const copy = {
     id: {
       badge: "[00] ARSITEKTUR SISTEM BISNIS",
@@ -79,16 +179,22 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
         "Widyara membangun website, landing page, AI chatbot, kasir POS, sistem klinik, dan HRIS yang ringan, terstruktur, dan disesuaikan dengan alur kerja nyata usaha Anda.",
       ctaPrimary: "Jelajahi Layanan →",
       ctaSecondary: "Diskusi via Email",
-      modules: [
-        { label: "MODUL 01", title: "Kasir POS & Stok", sub: "Kopi Susu Aren (2×) · Croissant (1×)", k: "TOTAL", v: "Rp68.000" },
-        { label: "MODUL 02", title: "AI Chatbot CS", sub: "\"Jam buka hari ini?\"", k: "AUTO-REPLY: 08.00–21.00 WIB", v: "" },
-        { label: "MODUL 03", title: "Antrean Klinik", sub: "Poli Umum & Status Pemeriksaan", k: "NOMOR AKTIF", v: "A-003" },
-        { label: "MODUL 04", title: "HRIS & Absensi", sub: "Hadir, WFH, dan Cuti Terpusat", k: "TIM HADIR", v: "24 / 25" },
-      ],
       highlights: [
-        { tag: "01 — ALUR KERJA", title: "Fokus Alur Kerja Nyata", desc: "Dirancang untuk kasir, administrasi, antrean layanan, dan penangkapan prospek—bukan sekadar tampilan kosong." },
-        { tag: "02 — PERFORMA", title: "Cepat & Ringan di Cloud", desc: "Berjalan di infrastruktur edge modern dengan database terstruktur agar responsif di desktop maupun mobile." },
-        { tag: "03 — DWIBAHASA", title: "Siap Dwibahasa (ID | EN)", desc: "Mendukung kebutuhan operasional lokal maupun komunikasi dengan klien atau mitra internasional." },
+        {
+          tag: "01 — ALUR KERJA",
+          title: "Fokus Alur Kerja Nyata",
+          desc: "Dirancang untuk kasir, administrasi, antrean layanan, dan penangkapan prospek—bukan sekadar tampilan kosong.",
+        },
+        {
+          tag: "02 — PERFORMA",
+          title: "Cepat & Ringan di Cloud",
+          desc: "Berjalan di infrastruktur edge modern dengan database terstruktur agar responsif di desktop maupun mobile.",
+        },
+        {
+          tag: "03 — DWIBAHASA",
+          title: "Siap Dwibahasa (ID | EN)",
+          desc: "Mendukung kebutuhan operasional lokal maupun komunikasi dengan klien atau mitra internasional.",
+        },
       ],
       catalogTag: "KATALOG SISTEM",
       catalogTitle: "Etalase Layanan Utama",
@@ -105,16 +211,22 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
         "Widyara builds websites, landing pages, AI chatbots, POS, clinic workflows, and HRIS tailored to how your business actually runs.",
       ctaPrimary: "Explore Services →",
       ctaSecondary: "Reach Out by Email",
-      modules: [
-        { label: "MODULE 01", title: "POS & Inventory", sub: "Palm Sugar Latte (2×) · Croissant (1×)", k: "TOTAL", v: "Rp68.000" },
-        { label: "MODULE 02", title: "AI Chatbot CS", sub: "\"What are your hours today?\"", k: "AUTO-REPLY: 8AM–9PM WIB", v: "" },
-        { label: "MODULE 03", title: "Clinic Queue", sub: "General Clinic & Visit Status", k: "ACTIVE NUMBER", v: "A-003" },
-        { label: "MODULE 04", title: "HRIS & Attendance", sub: "Present, WFH & Leave in One View", k: "TEAM PRESENT", v: "24 / 25" },
-      ],
       highlights: [
-        { tag: "01 — WORKFLOW", title: "Built Around Real Workflows", desc: "Focused on checkout, staff records, service queues, and lead capture—practical tools your team can use right away." },
-        { tag: "02 — PERFORMANCE", title: "Fast & Lightweight on Cloud", desc: "Powered by modern edge hosting and structured storage for snappy performance across mobile and desktop." },
-        { tag: "03 — BILINGUAL", title: "Bilingual Ready (ID | EN)", desc: "Built to support local teams as well as international clients and partners." },
+        {
+          tag: "01 — WORKFLOW",
+          title: "Built Around Real Workflows",
+          desc: "Focused on checkout, staff records, service queues, and lead capture—practical tools your team can use right away.",
+        },
+        {
+          tag: "02 — PERFORMANCE",
+          title: "Fast & Lightweight on Cloud",
+          desc: "Powered by modern edge hosting and structured storage for snappy performance across mobile and desktop.",
+        },
+        {
+          tag: "03 — BILINGUAL",
+          title: "Bilingual Ready (ID | EN)",
+          desc: "Built to support local teams as well as international clients and partners.",
+        },
       ],
       catalogTag: "SYSTEM CATALOG",
       catalogTitle: "Core Service Showcase",
@@ -126,36 +238,64 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
     },
   }[lang];
 
-  const tone = (t: "accent" | "amber") => (t === "amber" ? "text-amber" : "text-accent");
+  const tone = (t: "accent" | "amber") =>
+    t === "amber" ? "text-amber" : "text-accent";
 
   return (
     <div>
-      {/* Hero 50/50 */}
+      {/* HERO */}
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-7xl lg:grid-cols-12">
-          <div className="flex flex-col justify-between border-b border-border px-6 py-14 lg:col-span-6 lg:border-b-0 lg:border-r lg:px-10 lg:py-20">
-            <div>
-              <span className="inline-block border border-accent/30 bg-mist-blue px-3 py-1 font-mono text-xs font-medium text-accent">
-                {copy.badge}
-              </span>
-              <h1 className="mt-6 font-display text-[34px] leading-[1.1] font-bold tracking-tight text-foreground sm:text-5xl">
-                {copy.heroTitle}
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
-                {copy.heroDesc}
-              </p>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <button type="button" onClick={() => onNavigate("services", null)} className="btn-primary px-6 py-3.5 text-sm">
-                {copy.ctaPrimary}
-              </button>
-              <button type="button" onClick={() => onNavigate("contact", null)} className="btn-outline px-6 py-3.5 text-sm">
-                {copy.ctaSecondary}
-              </button>
+
+          {/* HERO TEXT + VANTA DOTS */}
+          <div className="relative isolate flex flex-col justify-between overflow-hidden border-b border-border bg-[#f8fbff] px-6 py-14 lg:col-span-6 lg:border-b-0 lg:border-r lg:px-10 lg:py-20">
+
+            {/* Animated Background */}
+            <div
+              ref={heroBackgroundRef}
+              className="absolute inset-0 -z-10"
+              aria-hidden="true"
+            />
+
+            {/* Soft overlay for text readability */}
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-white/20" />
+
+            <div className="relative z-10 flex flex-col justify-between">
+              <div>
+                <span className="inline-block border border-accent/30 bg-white/80 px-3 py-1 font-mono text-xs font-medium text-accent">
+                  {copy.badge}
+                </span>
+
+                <h1 className="mt-6 font-display text-[34px] leading-[1.1] font-bold tracking-tight text-foreground sm:text-5xl">
+                  {copy.heroTitle}
+                </h1>
+
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
+                  {copy.heroDesc}
+                </p>
+              </div>
+
+              <div className="mt-10 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("services", null)}
+                  className="btn-primary px-6 py-3.5 text-sm"
+                >
+                  {copy.ctaPrimary}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate("contact", null)}
+                  className="btn-outline px-6 py-3.5 text-sm"
+                >
+                  {copy.ctaSecondary}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Carousel poster layanan */}
+          {/* CAROUSEL POSTER LAYANAN */}
           <div className="bg-muted p-4 sm:p-6 lg:col-span-6 lg:flex lg:items-center">
             <div className="w-full">
               <PosterCarousel lang={lang} onNavigate={onNavigate} />
@@ -164,28 +304,37 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3 sel fitur */}
+      {/* 3 FITUR UTAMA */}
       <section className="border-b border-border bg-muted">
         <div className="mx-auto grid max-w-7xl divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {copy.highlights.map((h) => (
             <div key={h.tag} className="p-8">
-              <span className="font-mono text-xs font-semibold text-accent">{h.tag}</span>
-              <h2 className="mt-2 font-display text-xl font-bold text-foreground">{h.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{h.desc}</p>
+              <span className="font-mono text-xs font-semibold text-accent">
+                {h.tag}
+              </span>
+              <h2 className="mt-2 font-display text-xl font-bold text-foreground">
+                {h.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {h.desc}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Indeks layanan */}
+      {/* KATALOG LAYANAN */}
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-foreground pb-6">
           <div>
-            <span className="font-mono text-xs font-semibold text-accent">{copy.catalogTag}</span>
+            <span className="font-mono text-xs font-semibold text-accent">
+              {copy.catalogTag}
+            </span>
             <h2 className="mt-1 font-display text-[26px] font-bold text-foreground sm:text-3xl">
               {copy.catalogTitle}
             </h2>
           </div>
+
           <button
             type="button"
             onClick={() => onNavigate("services", null)}
@@ -204,11 +353,14 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
               className="grid w-full gap-3 px-2 py-6 text-left transition hover:bg-muted/70 md:grid-cols-12 md:items-center md:gap-4"
             >
               <div className={`font-mono text-xs font-medium md:col-span-2 ${tone(svc.tone)}`}>
-                {String(i + 1).padStart(2, "0")} / {(lang === "id" ? svc.tagId : svc.tagEn).toUpperCase()}
+                {String(i + 1).padStart(2, "0")} /{" "}
+                {(lang === "id" ? svc.tagId : svc.tagEn).toUpperCase()}
               </div>
+
               <div className="font-display text-lg font-bold text-foreground md:col-span-4">
                 {lang === "id" ? svc.titleId : svc.titleEn}
               </div>
+
               <div className="text-sm text-muted-foreground md:col-span-6">
                 {lang === "id" ? svc.hookId : svc.hookEn}
               </div>
@@ -217,13 +369,18 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* CTA kobalt */}
+      {/* CTA */}
       <section className="bg-accent text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 py-14">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">{copy.ctaTitle}</h2>
-            <p className="mt-2 text-sm text-white/85 sm:text-base">{copy.ctaDesc}</p>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">
+              {copy.ctaTitle}
+            </h2>
+            <p className="mt-2 text-sm text-white/85 sm:text-base">
+              {copy.ctaDesc}
+            </p>
           </div>
+
           <button
             type="button"
             onClick={() => onNavigate("contact", null)}

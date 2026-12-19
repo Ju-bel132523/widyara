@@ -19,7 +19,6 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/api/pos/checkout": { POST: posCheckoutPost },
 };
 
-// Membuat tabel otomatis saat API pertama dipanggil (aman diulang).
 const SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT, whatsapp TEXT NOT NULL, service_interest TEXT NOT NULL, message TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
   `CREATE TABLE IF NOT EXISTS pos_products (id INTEGER PRIMARY KEY AUTOINCREMENT, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL DEFAULT 100)`,
@@ -40,8 +39,10 @@ function ensureSchema(db: D1Database): Promise<void> {
   if (!schemaReady) {
     schemaReady = (async () => {
       await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
-      // Isi contoh antrean klinik hanya jika tabelnya masih kosong.
-      const row = await db.prepare("SELECT COUNT(*) AS n FROM clinic_queues").first<{ n: number }>();
+      const row = await db
+        .prepare("SELECT COUNT(*) AS n FROM clinic_queues")
+        .first<{ n: number }>();
+
       if (!row || row.n === 0) {
         await db.batch([
           db.prepare(
@@ -50,27 +51,180 @@ function ensureSchema(db: D1Database): Promise<void> {
         ]);
       }
     })().catch((err) => {
-      schemaReady = null; // coba lagi di request berikutnya
+      schemaReady = null;
       throw err;
     });
   }
+
   return schemaReady;
 }
 
+// Metadata khusus setiap halaman demo.
+const DEMO_META: Record<
+  string,
+  { title: string; description: string; image: string }
+> = {
+  "/demo/kasir-pos": {
+    title: "Aplikasi Kasir POS | Widyara",
+    description:
+      "Kelola transaksi, stok barang, dan laporan penjualan dengan aplikasi kasir POS Widyara.",
+    image: "kasir-pos.jpg",
+  },
+  "/demo/website": {
+    title: "Jasa Website Development | Widyara",
+    description:
+      "Bangun website profesional, responsif, dan siap SEO untuk mengembangkan bisnis Anda.",
+    image: "website.jpg",
+  },
+  "/demo/landing-page": {
+    title: "Jasa Landing Page | Widyara",
+    description:
+      "Landing page profesional untuk promosi bisnis, kampanye pemasaran, dan meningkatkan konversi.",
+    image: "landing-page.jpg",
+  },
+  "/demo/chatbot-cs": {
+    title: "AI Chatbot Customer Service | Widyara",
+    description:
+      "Otomatiskan layanan pelanggan, jawab pertanyaan, dan berikan dukungan 24 jam.",
+    image: "chatbot-cs.jpg",
+  },
+  "/demo/chatbot-leads": {
+    title: "AI Chatbot Pencari Leads | Widyara",
+    description:
+      "Temukan dan kualifikasi prospek bisnis melalui percakapan otomatis berbasis AI.",
+    image: "chatbot-leads.jpg",
+  },
+  "/demo/klinik": {
+    title: "Sistem Manajemen Klinik | Widyara",
+    description:
+      "Kelola antrean pasien, pemeriksaan, dan operasional klinik dalam satu sistem.",
+    image: "klinik.jpg",
+  },
+  "/demo/hris": {
+    title: "HRIS Sistem Manajemen SDM | Widyara",
+    description:
+      "Kelola data karyawan, absensi, cuti, dan administrasi SDM secara terintegrasi.",
+    image: "hris.jpg",
+  },
+  "/demo/erp": {
+    title: "Sistem ERP Operasional | Widyara",
+    description:
+      "Integrasikan inventaris, gudang, aset, keuangan, dan operasional bisnis.",
+    image: "erp.jpg",
+  },
+};
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+async function serveDemoPage(
+  request: Request,
+  env: Env,
+  url: URL,
+  meta: (typeof DEMO_META)[string]
+): Promise<Response> {
+  // Ambil HTML React utama dari Cloudflare Assets.
+  const indexUrl = new URL("/index.html", url);
+  const assetResponse = await env.ASSETS.fetch(
+    new Request(indexUrl.toString(), {
+      method: "GET",
+      headers: request.headers,
+    })
+  );
+
+  if (!assetResponse.ok) return assetResponse;
+
+  let html = await assetResponse.text();
+
+  // Hapus metadata global agar tidak terjadi duplikasi.
+  html = html.replace(
+    /<meta\b(?=[^>]*(?:property|name)=["'](?:og:|twitter:|description))/gi,
+    (tag) => tag
+  );
+
+  html = html.replace(
+    /<meta\b[^>]*(?:property|name)=["'](?:og:[^"']*|twitter:[^"']*|description)["'][^>]*\/?>/gi,
+    ""
+  );
+
+  const title = escapeHtml(meta.title);
+  const description = escapeHtml(meta.description);
+  const pageUrl = escapeHtml(url.origin + url.pathname);
+  const imageUrl = escapeHtml(
+    `${url.origin}/og/${meta.image}`
+  );
+
+  const metadata = `
+    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <link rel="canonical" href="${pageUrl}" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${pageUrl}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:image" content="${imageUrl}" />
+    <meta property="og:image:secure_url" content="${imageUrl}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Widyara Digital Solusindo" />
+    <meta property="og:locale" content="id_ID" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${imageUrl}" />
+  `;
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, "");
+  html = html.replace(/<\/head>/i, `${metadata}\n</head>`);
+
+  const headers = new Headers(assetResponse.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=300");
+
+  return new Response(
+    request.method === "HEAD" ? null : html,
+    {
+      status: assetResponse.status,
+      headers,
+    }
+  );
+}
+
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx: ExecutionContext
+  ): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
       const path = url.pathname.replace(/\/+$/, "");
       const route = routes[path];
+
       if (!route) {
-        return Response.json({ success: false, message: "Not found" }, { status: 404 });
+        return Response.json(
+          { success: false, message: "Not found" },
+          { status: 404 }
+        );
       }
+
       const handler = route[request.method];
+
       if (!handler) {
-        return Response.json({ success: false, message: "Method not allowed" }, { status: 405 });
+        return Response.json(
+          { success: false, message: "Method not allowed" },
+          { status: 405 }
+        );
       }
+
       try {
         await ensureSchema(env.DB);
       } catch (err) {
@@ -78,12 +232,29 @@ export default {
           {
             success: false,
             message: "Database belum siap.",
-            error: err instanceof Error ? err.message : "Unknown error",
+            error:
+              err instanceof Error ? err.message : "Unknown error",
           },
           { status: 500 }
         );
       }
-      return handler({ request, env, waitUntil: ctx.waitUntil.bind(ctx), params: {} });
+
+      return handler({
+        request,
+        env,
+        waitUntil: ctx.waitUntil.bind(ctx),
+        params: {},
+      });
+    }
+
+    // Preview metadata khusus halaman demo.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const path = url.pathname.replace(/\/+$/, "");
+      const meta = DEMO_META[path];
+
+      if (meta) {
+        return serveDemoPage(request, env, url, meta);
+      }
     }
 
     return env.ASSETS.fetch(request);

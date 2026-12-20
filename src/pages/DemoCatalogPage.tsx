@@ -43,7 +43,7 @@ export function DemoCatalogPage({ lang, onNavigate }: DemoCatalogPageProps) {
         {SERVICES.map((service) => (
           <div
             key={service.slug}
-            className="group flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-200 hover:border-accent hover:"
+            className="group flex flex-col justify-between rounded-lg border border-border bg-card p-6 transition duration-200 hover:border-accent"
           >
             <div>
               <div className="flex items-center justify-between gap-2">

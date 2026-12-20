@@ -76,3 +76,15 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
     );
   }
 };
+
+export const onRequestGet = async (context: { env: Env }) => {
+  try {
+    const r = await context.env.AI.run(MODEL, {
+      messages: [{ role: "user", content: "Balas satu kata saja: halo" }],
+      max_tokens: 20,
+    });
+    return Response.json({ ok: true, r });
+  } catch (err) {
+    return Response.json({ ok: false, error: String(err) }, { status: 500 });
+  }
+};

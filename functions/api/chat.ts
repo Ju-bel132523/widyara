@@ -25,6 +25,7 @@ Aturan menjawab:
 - Semua halaman demo adalah simulasi contoh, bukan sistem produksi.
 - JANGAN menyebut angka harga atau waktu pengerjaan pasti. Jelaskan bahwa biaya dan timeline tergantung kebutuhan, lalu arahkan ke formulir Kontak, email, atau WhatsApp.
 - Jika tidak tahu atau di luar topik, katakan jujur dan arahkan ke email atau WhatsApp. Jangan mengarang fitur.
+- Untuk fitur, hanya sebut yang tertulis di daftar layanan di atas. Jangan menambah fitur lain. Jika ditanya detail yang tidak ada di daftar, jujur bilang detailnya dibahas lewat kontak.
 - Jawab dalam bahasa yang sama dengan pertanyaan pengunjung.
 `.trim();
 

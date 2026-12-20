@@ -143,6 +143,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
 
   const [aiOpen, setAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
   const [aiMessages, setAiMessages] = useState<ChatTurn[]>([
     {
       role: "assistant",
@@ -258,17 +259,32 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
     }
   }
 
-  function handleAskAi() {
+    async function handleAskAi() {
     const prompt = aiInput.trim();
-    if (!prompt) return;
+    if (!prompt || aiBusy) return;
 
-    const reply = getLocalAiReply(prompt, service, lang);
-    setAiMessages((prev) => [
-      ...prev,
-      { role: "user", text: prompt },
-      { role: "assistant", text: reply },
-    ]);
+    const history: ChatTurn[] = [...aiMessages, { role: "user", text: prompt }];
+    setAiMessages([...history, { role: "assistant", text: "..." }]);
     setAiInput("");
+    setAiBusy(true);
+
+    let reply = "";
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history, service, lang }),
+      });
+      const data = (await res.json()) as { success?: boolean; reply?: string };
+      if (res.ok && data.success && data.reply) reply = data.reply;
+    } catch {
+      // jatuh ke jawaban cadangan di bawah
+    }
+
+    if (!reply) reply = getLocalAiReply(prompt, service, lang);
+
+    setAiMessages([...history, { role: "assistant", text: reply }]);
+    setAiBusy(false);
   }
 
   function handleApplyAiToSummary(text: string) {

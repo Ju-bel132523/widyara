@@ -182,7 +182,7 @@ export default function App() {
         ) : (
           <div className="mx-auto w-full max-w-7xl px-6 py-10">
             {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
-            {route === "contact" && <ContactPage lang={lang} />}
+            {route === "contact" && <ContactPage lang={lang} onNavigate={navigate} />}
             {route === "demo" &&
               (demoSlug ? (
                 renderDemoDetail(demoSlug)

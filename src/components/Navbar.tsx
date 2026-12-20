@@ -13,13 +13,29 @@ interface NavbarProps {
 
 const UTILITY = {
   id: {
-    left: "WIDYARA DIGITAL SOLUSINDO — SISTEM OPERASIONAL & WEB",
-    right: "STATUS: TERSEDIA UNTUK PROYEK BARU (ID | EN)",
+    ticker: [
+      "Widyara Digital Solusindo",
+      "Website & landing page",
+      "Aplikasi kasir POS",
+      "AI chatbot customer service",
+      "HRIS & Mini ERP",
+      "Sistem manajemen klinik",
+      "Terbuka untuk proyek baru",
+      "Konsultasi lewat email atau WhatsApp",
+    ],
     cta: "Mulai Konsultasi",
   },
   en: {
-    left: "WIDYARA DIGITAL SOLUSINDO — OPERATIONAL SYSTEMS & WEB",
-    right: "STATUS: AVAILABLE FOR NEW PROJECTS (ID | EN)",
+    ticker: [
+      "Widyara Digital Solusindo",
+      "Websites & landing pages",
+      "POS cashier apps",
+      "AI customer service chatbots",
+      "HRIS & Mini ERP",
+      "Clinic management systems",
+      "Open for new projects",
+      "Reach us by email or WhatsApp",
+    ],
     cta: "Start a Consultation",
   },
 };
@@ -43,10 +59,18 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
 
   return (
     <>
-      <div className="border-b border-border bg-muted">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-2 font-mono text-[11px] text-muted-foreground">
-          <span className="truncate">{u.left}</span>
-          <span className="hidden shrink-0 md:inline">{u.right}</span>
+            <div className="widyara-marquee overflow-hidden border-b border-border bg-muted">
+        <div className="widyara-marquee-track py-2 font-mono text-[11px] uppercase text-muted-foreground">
+          {[0, 1].map((dup) => (
+            <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
+              {[...u.ticker, ...u.ticker].map((item, i) => (
+                <span key={i} className="flex items-center">
+                  <span className="px-6">{item}</span>
+                  <span className="text-accent">■</span>
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 

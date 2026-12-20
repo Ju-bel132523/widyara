@@ -2,10 +2,12 @@ import { onRequestPost as leadsPost } from "../functions/api/leads";
 import { onRequestPost as authDemoPost } from "../functions/api/auth-demo";
 import { onRequestGet as posProductsGet } from "../functions/api/pos/products";
 import { onRequestPost as posCheckoutPost } from "../functions/api/pos/checkout";
+import { onRequestPost as chatPost } from "../functions/api/chat";
 
 interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  AI: any;
   DEMO_USERNAME?: string;
   DEMO_PASSWORD?: string;
 }
@@ -17,6 +19,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/api/auth-demo": { POST: authDemoPost },
   "/api/pos/products": { GET: posProductsGet },
   "/api/pos/checkout": { POST: posCheckoutPost },
+  "/api/chat": { POST: chatPost },
 };
 
 const SCHEMA: string[] = [

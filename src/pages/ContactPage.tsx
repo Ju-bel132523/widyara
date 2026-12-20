@@ -399,65 +399,14 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
               </span>{" "}
               <span className="text-muted-foreground">{copy.aiNoteDesc}</span>
             </div>
-            <button
+                        <button
               type="button"
-              onClick={() => setAiOpen((prev) => !prev)}
+              onClick={() => window.dispatchEvent(new Event("widyara:open-ai"))}
               className="rounded-sm bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-accent/85"
             >
-              {aiOpen ? copy.aiCloseBtn : copy.aiOpenBtn}
+              {copy.aiOpenBtn}
             </button>
           </div>
-
-          {aiOpen && (
-            <div className="mt-3.5 space-y-3 rounded-sm border border-border bg-card p-3.5">
-              <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
-                {aiMessages.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className={`rounded-sm px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
-                      item.role === "user"
-                        ? "ml-6 bg-accent text-white"
-                        : "mr-4 border border-border bg-muted text-foreground"
-                    }`}
-                  >
-                    <div>{item.text}</div>
-                    {item.role === "assistant" && idx > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => handleApplyAiToSummary(item.text)}
-                        className="mt-2 text-xs font-medium text-accent underline underline-offset-2 hover:text-foreground"
-                      >
-                        {copy.aiApplyBtn}
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={aiInput}
-                  onChange={(e) => setAiInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAskAi();
-                    }
-                  }}
-                  placeholder={copy.aiPlaceholder}
-                  className="flex-1 rounded-sm border border-border bg-card px-3.5 py-2 text-xs text-foreground outline-none focus:border-accent sm:text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={handleAskAi}
-                  className="rounded-sm bg-accent px-4 py-2 text-xs font-medium text-white transition hover:bg-accent/85 sm:text-sm"
-                >
-                  {copy.aiSendBtn}
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">

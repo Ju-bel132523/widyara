@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Lang, TRANSLATIONS } from "../data/i18n";
-import logo from "../Assets/logo-widyara.webp";
+import logo from "../Assets/Services/logo-widyara.webp";
 
 export type PageRoute = "home" | "demo" | "services" | "contact";
 

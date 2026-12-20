@@ -182,8 +182,8 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
       aiSendBtn: "Kirim",
       aiApplyBtn: "Masukkan ke Ringkasan Kebutuhan",
       nameLabel: "Nama Lengkap",
-      namePlaceholder: "Contoh: Budi Santoso",
-      emailInputLabel: "Email Balasan Anda",
+      namePlaceholder: "",
+      emailInputLabel: "",
       emailPlaceholder: "nama@perusahaan.com",
       serviceLabel: "Topik / Layanan",
       messageLabel: "Ringkasan Kebutuhan",
@@ -345,8 +345,6 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
         </p>
 
         <div className="mt-6 rounded-lg border border-border bg-muted p-5">
-          <div className="text-xs font-medium text-muted-foreground">
-            {copy.emailLabel}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
             <a
@@ -372,7 +370,6 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
               </button>
             </div>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{copy.emailHint}</p>
         </div>
       </section>
 

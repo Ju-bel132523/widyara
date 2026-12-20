@@ -138,3 +138,19 @@
     letter-spacing: 0.03em;
   }
 }
+
+@keyframes widyara-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.widyara-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: widyara-marquee 45s linear infinite;
+}
+.widyara-marquee:hover .widyara-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .widyara-marquee-track { animation: none; }
+}

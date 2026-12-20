@@ -59,7 +59,7 @@ export function ClinicDemoPage({ lang, onNavigate }: ClinicDemoPageProps) {
       ...prev,
       {
         id: Date.now(),
-        code: `A-0${nextNum}`,
+        code: `A-${String(nextNum).padStart(2, "0")}`,
         patient: patientName.trim(),
         poli,
         status: "Menunggu",

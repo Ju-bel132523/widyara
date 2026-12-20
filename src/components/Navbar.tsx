@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Lang, TRANSLATIONS } from "../data/i18n";
+import logo from "../Assets/logo-widyara.webp";
 
 export type PageRoute = "home" | "demo" | "services" | "contact";
 
@@ -51,12 +52,8 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
 
       <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-4">
-          <button
-            type="button"
-            onClick={() => go("home")}
-            className="font-display text-xl font-bold tracking-tight text-foreground"
-          >
-            widyara<span className="text-accent">.my.id</span>
+            <button type="button" onClick={() => go("home")} aria-label="Widyara">
+            <img src={logo} alt="Widyara" className="h-9 w-auto md:h-10" />
           </button>
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">

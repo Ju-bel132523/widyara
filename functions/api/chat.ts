@@ -2,7 +2,7 @@ interface Env {
   AI: any;
 }
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 
 const KNOWLEDGE = `
 Kamu adalah asisten virtual Widyara Digital Solusindo (widyara.my.id).
@@ -64,7 +64,9 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       max_tokens: 350,
     });
 
-    const reply = String(result?.response ?? "").trim();
+        const reply = String(
+      result?.response ?? result?.choices?.[0]?.message?.content ?? ""
+    ).trim();
     if (!reply) throw new Error("Empty AI reply");
 
     return Response.json({ success: true, reply });

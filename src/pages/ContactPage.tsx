@@ -183,8 +183,8 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
       aiApplyBtn: "Masukkan ke Ringkasan Kebutuhan",
       nameLabel: "Nama Lengkap",
       namePlaceholder: "",
-      emailInputLabel: "",
-      emailPlaceholder: "nama@perusahaan.com",
+      emailInputLabel: "Email Anda",
+      emailPlaceholder: "",
       serviceLabel: "Topik / Layanan",
       messageLabel: "Ringkasan Kebutuhan",
       messagePlaceholder:
@@ -225,9 +225,9 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
       aiSendBtn: "Send",
       aiApplyBtn: "Copy to Project Summary",
       nameLabel: "Full Name",
-      namePlaceholder: "Example: Budi Santoso",
+      namePlaceholder: "",
       emailInputLabel: "Your Reply Email",
-      emailPlaceholder: "name@company.com",
+      emailPlaceholder: "",
       serviceLabel: "Topic / Service",
       messageLabel: "Project Summary",
       messagePlaceholder:
@@ -345,7 +345,7 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
         </p>
 
         <div className="mt-6 rounded-lg border border-border bg-muted p-5">
-          </div>
+        
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
             <a
               href={mailtoHref}

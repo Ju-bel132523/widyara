@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* Swiss Grid & Cobalt: kertas putih, kobalt, aksen amber, garis grid tipis */
@@ -42,15 +43,18 @@
   ::before {
     border-color: var(--color-border);
   }
+
   html {
     background: #ffffff;
   }
+
   body {
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+
   h1,
   h2,
   h3 {
@@ -58,6 +62,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+
   ::selection {
     background: var(--color-accent);
     color: #ffffff;
@@ -65,16 +70,32 @@
 }
 
 @layer components {
+  /* Primary Button */
   .btn-primary {
     background-color: var(--color-accent);
     color: #ffffff;
     min-height: 44px;
     font-weight: 600;
-    transition: background-color 0.15s ease;
+
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.20);
+
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.15s ease;
   }
+
   .btn-primary:hover:not(:disabled) {
     background-color: var(--color-cobalt-bright);
   }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0.20);
+  }
+
+  /* Outline & Secondary Button */
   .btn-outline,
   .btn-secondary {
     background-color: #ffffff;
@@ -82,12 +103,28 @@
     border: 1px solid var(--color-foreground);
     min-height: 44px;
     font-weight: 600;
-    transition: background-color 0.15s ease;
+
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 rgba(11, 28, 48, 0.18);
+
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.15s ease;
   }
+
   .btn-outline:hover,
   .btn-secondary:hover {
     background-color: var(--color-muted);
   }
+
+  .btn-outline:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 rgba(11, 28, 48, 0.18);
+  }
+
+  /* Label */
   .label-mono {
     font-family: var(--font-mono);
     font-size: 12px;

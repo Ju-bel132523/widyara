@@ -70,15 +70,16 @@
 }
 
 @layer components {
-  /* Primary Button */
+  /* Primary - Cobalt 3D Button */
   .btn-primary {
     background-color: var(--color-accent);
     color: #ffffff;
     min-height: 44px;
     font-weight: 600;
 
-    transform: translateY(-2px);
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.20);
+    border: 1px solid #00277d;
+    transform: translateY(-4px);
+    box-shadow: 0 5px 0 #00277d;
 
     transition:
       transform 0.12s ease,
@@ -88,14 +89,16 @@
 
   .btn-primary:hover:not(:disabled) {
     background-color: var(--color-cobalt-bright);
+    transform: translateY(-5px);
+    box-shadow: 0 6px 0 #00277d;
   }
 
   .btn-primary:active:not(:disabled) {
     transform: translateY(1px);
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0.20);
+    box-shadow: 0 0 0 #00277d;
   }
 
-  /* Outline & Secondary Button */
+  /* Outline & Secondary - White 3D Button */
   .btn-outline,
   .btn-secondary {
     background-color: #ffffff;
@@ -104,8 +107,8 @@
     min-height: 44px;
     font-weight: 600;
 
-    transform: translateY(-2px);
-    box-shadow: 0 3px 0 rgba(11, 28, 48, 0.18);
+    transform: translateY(-4px);
+    box-shadow: 0 5px 0 #0b1c30;
 
     transition:
       transform 0.12s ease,
@@ -113,15 +116,17 @@
       background-color 0.15s ease;
   }
 
-  .btn-outline:hover,
-  .btn-secondary:hover {
+  .btn-outline:hover:not(:disabled),
+  .btn-secondary:hover:not(:disabled) {
     background-color: var(--color-muted);
+    transform: translateY(-5px);
+    box-shadow: 0 6px 0 #0b1c30;
   }
 
   .btn-outline:active:not(:disabled),
   .btn-secondary:active:not(:disabled) {
     transform: translateY(1px);
-    box-shadow: 0 0 0 rgba(11, 28, 48, 0.18);
+    box-shadow: 0 0 0 #0b1c30;
   }
 
   /* Label */

@@ -12,3 +12,5 @@ run_worker_first = ["/api/*", "/demo", "/demo/*"]
 binding = "DB"
 database_name = "widyara"
 database_id = "b3460b14-628f-40a1-b067-adde2ba0b461"
+[ai]
+binding = "AI"

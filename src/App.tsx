@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Footer } from "./components/Footer";
+import { AiChatWidget } from "./components/AiChatWidget";
 import { Navbar, PageRoute } from "./components/Navbar";
 import { ChatbotDemoPage } from "./demos/ChatbotDemoPage";
 import { ClinicDemoPage } from "./demos/ClinicDemoPage";
@@ -193,6 +194,11 @@ export default function App() {
       </main>
 
       <Footer lang={lang} />
+            <AiChatWidget
+        lang={lang}
+        hidden={route === "demo" && (demoSlug === "chatbot-cs" || demoSlug === "chatbot-leads")}
+        onOpenContact={() => navigate("contact", null)}
+      />
     </div>
   );
 }

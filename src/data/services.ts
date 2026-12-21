@@ -93,6 +93,7 @@ export const SERVICES: ServiceItem[] = [
     features: {
       id: ["Daftar antrean poli", "Update status pasien", "Nomor antrean otomatis"],
             en: ["Polyclinic queue list", "Patient status updates", "Automatic queue numbers"],
+    },
   },
   {
     slug: "hris",

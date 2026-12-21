@@ -109,12 +109,56 @@ function WidiBadge({ className }: { className?: string }) {
   );
 }
 
+function TypedText({
+  text,
+  animate,
+  onTick,
+}: {
+  text: string;
+  animate: boolean;
+  onTick: () => void;
+}) {
+  const [count, setCount] = useState(animate ? 0 : text.length);
+  const posRef = useRef(animate ? 0 : text.length);
+
+  useEffect(() => {
+    if (!animate) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      posRef.current = text.length;
+      setCount(text.length);
+      return;
+    }
+    const id = window.setInterval(() => {
+      posRef.current = Math.min(posRef.current + 3, text.length);
+      setCount(posRef.current);
+      if (posRef.current >= text.length) window.clearInterval(id);
+    }, 20);
+    return () => window.clearInterval(id);
+  }, [text, animate]);
+
+  useEffect(() => {
+    onTick();
+  }, [count]);
+
+  return (
+    <span
+      onClick={() => {
+        posRef.current = text.length;
+        setCount(text.length);
+      }}
+    >
+      {text.slice(0, count)}
+    </span>
+  );
+}
+
 export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps) {
   const t = COPY[lang];
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatTurn[]>([]);
+  const [typingIdx, setTypingIdx] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -128,11 +172,22 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, open]);
 
+    useEffect(() => {
+    if (!open) setTypingIdx(null);
+  }, [open]);
+
+    function scrollDown() {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    }
+
   async function send(text: string) {
     const prompt = text.trim().slice(0, 500);
     if (!prompt || busy) return;
 
     const history: ChatTurn[] = [...messages, { role: "user", text: prompt }];
+    setTypingIdx(history.length);
+    setMessages([...history, { role: "assistant", text: reply }]);
     setMessages([...history, { role: "assistant", text: "..." }]);
     setInput("");
     setBusy(true);
@@ -221,9 +276,18 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
                   item.role === "user"
                     ? "ml-8 bg-accent text-white"
                     : "mr-6 border border-border bg-card text-foreground"
-                } ${item.text === "..." ? "animate-pulse" : ""}`}
+                                } ${item.text === "..." ? "animate-pulse" : ""}`}
               >
-                {item.text}
+                {item.role === "assistant" && item.text !== "..." ? (
+                  <TypedText
+                    key={`${idx}-${item.text.length}`}
+                    text={item.text}
+                    animate={idx === typingIdx}
+                    onTick={scrollDown}
+                  />
+                ) : (
+                  item.text
+                )}
               </div>
             ))}
           </div>

@@ -84,16 +84,15 @@ export const SERVICES: ServiceItem[] = [
   {
     slug: "klinik",
     demoPath: "/demo/klinik",
-    badge: { id: "Demo Aktif + D1", en: "Live Demo + D1" },
+        badge: { id: "Demo Interaktif", en: "Interactive Demo" },
     title: { id: "Sistem Manajemen Klinik", en: "Clinic Management System" },
     summary: {
       id: "Kelola antrean pasien, poli, dan status pemeriksaan klinik secara terstruktur di cloud.",
       en: "Manage patient queues, polyclinics, and visit statuses cleanly on the cloud.",
     },
     features: {
-      id: ["Daftar antrean poli", "Update status pasien", "Tersimpan di database D1"],
-      en: ["Polyclinic queue list", "Patient status updates", "Persisted in D1 database"],
-    },
+      id: ["Daftar antrean poli", "Update status pasien", "Nomor antrean otomatis"],
+            en: ["Polyclinic queue list", "Patient status updates", "Automatic queue numbers"],
   },
   {
     slug: "hris",

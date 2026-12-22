@@ -186,8 +186,6 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
     if (!prompt || busy) return;
 
     const history: ChatTurn[] = [...messages, { role: "user", text: prompt }];
-    setTypingIdx(history.length);
-    setMessages([...history, { role: "assistant", text: reply }]);
     setMessages([...history, { role: "assistant", text: "..." }]);
     setInput("");
     setBusy(true);
@@ -206,9 +204,11 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
     }
 
     if (!reply) reply = t.fallback;
+    setTypingIdx(history.length);
     setMessages([...history, { role: "assistant", text: reply }]);
     setBusy(false);
   }
+    
 
   if (hidden) return null;
 

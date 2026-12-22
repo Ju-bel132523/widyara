@@ -250,13 +250,25 @@ export default {
       });
     }
 
-    // Preview metadata khusus halaman demo.
+        // Preview metadata khusus halaman demo + 404 beneran.
     if (request.method === "GET" || request.method === "HEAD") {
-      const path = url.pathname.replace(/\/+$/, "");
+      const path = url.pathname.replace(/\/+$/, "") || "/";
       const meta = DEMO_META[path];
 
       if (meta) {
         return serveDemoPage(request, env, url, meta);
+      }
+
+      const validPages = ["/", "/layanan", "/demo", "/kontak"];
+      const isDemoPage = path.startsWith("/demo/");
+      const isStaticFile = /\.(js|css|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|json|txt|xml|map)$/i.test(path);
+
+      if (!validPages.includes(path) && !isDemoPage && !isStaticFile) {
+        const res404 = await env.ASSETS.fetch(new Request(new URL("/404.html", url).toString()));
+        return new Response(request.method === "HEAD" ? null : await res404.text(), {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
       }
     }
 

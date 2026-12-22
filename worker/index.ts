@@ -3,6 +3,7 @@ import { onRequestPost as authDemoPost } from "../functions/api/auth-demo";
 import { onRequestGet as posProductsGet } from "../functions/api/pos/products";
 import { onRequestPost as posCheckoutPost } from "../functions/api/pos/checkout";
 import { onRequestPost as chatPost } from "../functions/api/chat";
+import { onRequestPost as posResetPost } from "../functions/api/pos/reset";
 
 interface Env {
   DB: D1Database;

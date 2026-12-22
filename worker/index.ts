@@ -64,6 +64,39 @@ function ensureSchema(db: D1Database): Promise<void> {
   return schemaReady;
 }
 
+const RATE_LIMIT_MAX = 20;
+
+async function checkRateLimit(request: Request): Promise<Response | null> {
+  if (request.method.toUpperCase() !== "POST") return null;
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const minute = Math.floor(Date.now() / 60000);
+  const key = new Request(`https://ratelimit.local/${ip}/${minute}`);
+  const cache = caches.default;
+
+  let count = 0;
+  const cached = await cache.match(key);
+  if (cached) {
+    count = Number(await cached.text()) || 0;
+  }
+
+  if (count >= RATE_LIMIT_MAX) {
+    return Response.json(
+      { success: false, message: "Terlalu banyak permintaan. Coba lagi sebentar lagi." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+
+  await cache.put(
+    key,
+    new Response(String(count + 1), {
+      headers: { "Cache-Control": "max-age=60" },
+    })
+  );
+
+  return null;
+}
+
 // Metadata khusus setiap halaman demo.
 const DEMO_META: Record<
   string,
@@ -221,6 +254,9 @@ export default {
         );
       }
 
+      const limited = await checkRateLimit(request);
+      if (limited) return limited;
+
       const handler = route[request.method];
 
       if (!handler) {
@@ -252,7 +288,7 @@ export default {
       });
     }
 
-        // Preview metadata khusus halaman demo + 404 beneran.
+    // Preview metadata khusus halaman demo + 404 beneran.
     if (request.method === "GET" || request.method === "HEAD") {
       const path = url.pathname.replace(/\/+$/, "") || "/";
       const meta = DEMO_META[path];

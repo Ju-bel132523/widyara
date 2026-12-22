@@ -44,6 +44,19 @@ Pengunjung: Berapa harganya?
 Widi: Harganya menyesuaikan kebutuhan dan fitur yang dipilih, jadi aku belum bisa sebut angka pasti. Biar dapat estimasi yang pas, ceritakan kebutuhanmu lewat formulir Kontak atau email support@widyara.my.id. Layanan mana yang lagi kamu pertimbangkan?
 `.trim();
 
+const ENGLISH_HINT =
+  /\b(what|which|how|do you|can you|could you|your|you|services?|price|cost|offer|help|please|the|is|are|does)\b/i;
+const INDONESIAN_HINT =
+  /\b(apa|apakah|bagaimana|berapa|bisa|yang|ada|untuk|dan|saya|aku|kamu|anda|dengan|di|ini|itu|mau|ingin|harga|layanan|fitur)\b/i;
+
+function pickLang(message: string, fallback: "id" | "en"): "id" | "en" {
+  const en = ENGLISH_HINT.test(message);
+  const id = INDONESIAN_HINT.test(message);
+  if (en && !id) return "en";
+  if (id && !en) return "id";
+  return fallback;
+}
+
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
   try {
     const body = (await context.request.json()) as {
@@ -68,12 +81,17 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       return Response.json({ success: false, message: "Pesan kosong." }, { status: 400 });
     }
 
-    const service = typeof body.service === "string" ? body.service.slice(0, 80) : "";
-    const lang = body.lang === "en" ? "English" : "Bahasa Indonesia";
+        const service = typeof body.service === "string" ? body.service.slice(0, 80) : "";
+    const siteLang = body.lang === "en" ? "en" : "id";
+    const replyLang = pickLang(history[history.length - 1].content, siteLang);
+    const langRule =
+      replyLang === "en"
+        ? "\nREPLY LANGUAGE: English only. Do not use Indonesian words. Use 'I' and 'you'. Refer to the company as 'Widyara' or 'we'."
+        : "\nBahasa balasan: Bahasa Indonesia santai. Pakai 'aku' dan 'kamu'. Jangan pakai kata 'Anda'. Sebut perusahaan sebagai 'Widyara'.";
     const system =
       KNOWLEDGE +
-      `\nBahasa antarmuka situs saat ini: ${lang}.` +
-      (service ? `\nLayanan yang sedang dipilih pengunjung di formulir: ${service}.` : "");
+      (service ? `\nLayanan yang sedang dipilih pengunjung di formulir: ${service}.` : "") +
+      langRule;
 
     const result = await context.env.AI.run(MODEL, {
       messages: [{ role: "system", content: system }, ...history],

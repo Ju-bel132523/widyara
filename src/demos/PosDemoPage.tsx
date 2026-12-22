@@ -67,6 +67,8 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
       loginBtn: "Masuk ke Kasir",
       loggingIn: "Memverifikasi...",
       logoutBtn: "Keluar Demo",
+      resetBtn: "Reset Stok Demo",
+      resetting: "Mereset...",
       catalogTitle: "Katalog Produk",
       stockLabel: "Stok",
       addBtn: "+ Keranjang",
@@ -91,6 +93,8 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
       loginBtn: "Sign In to POS",
       loggingIn: "Signing in...",
       logoutBtn: "Sign Out",
+      resetBtn: "Reset Demo Stock",
+      resetting: "Resetting...",
       catalogTitle: "Product Catalog",
       stockLabel: "Stock",
       addBtn: "+ Add",
@@ -105,6 +109,23 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
     },
   }[lang];
 
+  const [resetting, setResetting] = useState(false);
+
+const handleResetDemo = async () => {
+  if (!window.confirm(lang === "id" ? "Reset semua stok dan transaksi demo?" : "Reset all demo stock and transactions?")) return;
+  setResetting(true);
+  try {
+    const res = await fetch("/api/pos/reset", { method: "POST" });
+    if (res.ok) {
+      setCart([]);
+      setReceipt(null);
+      await loadProducts();
+    }
+  } finally {
+    setResetting(false);
+  }
+};
+  
   const loadProducts = async () => {
     setLoadingProducts(true);
     try {
@@ -313,17 +334,27 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
               <h1 className="text-xl font-bold text-foreground">
                 {copy.catalogTitle} {loadingProducts ? "• ..." : ""}
               </h1>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoggedIn(false);
-                  setCart([]);
-                  setReceipt(null);
-                }}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono"
-              >
-                {copy.logoutBtn}
-              </button>
+              <div className="flex items-center gap-2">
+  <button
+    type="button"
+    onClick={handleResetDemo}
+    disabled={resetting}
+    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono disabled:opacity-50"
+  >
+    {resetting ? copy.resetting : copy.resetBtn}
+  </button>
+  <button
+    type="button"
+    onClick={() => {
+      setLoggedIn(false);
+      setCart([]);
+      setReceipt(null);
+    }}
+    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono"
+  >
+    {copy.logoutBtn}
+  </button>
+</div>
             </div>
 
             <div className="grid gap-3.5 sm:grid-cols-2">

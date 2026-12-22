@@ -1,5 +1,6 @@
 interface Env {
   AI: any;
+  DB: any;
 }
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
@@ -57,6 +58,48 @@ function pickLang(message: string, fallback: "id" | "en"): "id" | "en" {
   return fallback;
 }
 
+let rateTableReady = false;
+
+async function hitCounter(db: any, key: string, bucket: number): Promise<number> {
+  const row = await db
+    .prepare(
+      "INSERT INTO chat_rate (k, b, n) VALUES (?, ?, 1) ON CONFLICT(k, b) DO UPDATE SET n = n + 1 RETURNING n"
+    )
+    .bind(key, bucket)
+    .first();
+  return Number(row?.n ?? 1);
+}
+
+async function isRateLimited(env: Env, ip: string): Promise<boolean> {
+  try {
+    if (!rateTableReady) {
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS chat_rate (k TEXT NOT NULL, b INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (k, b))"
+      ).run();
+      rateTableReady = true;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const minute = Math.floor(now / 60);
+    const day = Math.floor(now / 86400);
+
+    const perMinute = await hitCounter(env.DB, `m:${ip}`, minute);
+    const perDay = await hitCounter(env.DB, `d:${ip}`, day);
+
+    if (Math.random() < 0.02) {
+      await env.DB.prepare(
+        "DELETE FROM chat_rate WHERE (k LIKE 'm:%' AND b < ?) OR (k LIKE 'd:%' AND b < ?)"
+      )
+        .bind(minute - 5, day - 1)
+        .run();
+    }
+
+    return perMinute > 10 || perDay > 100;
+  } catch (err) {
+    console.error("rate limit error:", err);
+    return false;
+  }
+}
+
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
   try {
     const body = (await context.request.json()) as {
@@ -80,7 +123,14 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
     if (!history.length || history[history.length - 1].role !== "user") {
       return Response.json({ success: false, message: "Pesan kosong." }, { status: 400 });
     }
-
+        const ip = context.request.headers.get("CF-Connecting-IP") || "unknown";
+    if (await isRateLimited(context.env, ip)) {
+      return Response.json(
+        { success: false, message: "Terlalu banyak pesan." },
+        { status: 429 }
+      );
+    }
+    
         const service = typeof body.service === "string" ? body.service.slice(0, 80) : "";
     const siteLang = body.lang === "en" ? "en" : "id";
     const replyLang = pickLang(history[history.length - 1].content, siteLang);

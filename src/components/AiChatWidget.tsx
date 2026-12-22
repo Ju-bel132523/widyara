@@ -205,7 +205,7 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
         const data = (await res.json()) as { success?: boolean; reply?: string };
         if (res.ok && data.success && data.reply) reply = data.reply;
       }
-    catch {
+    } catch {
       // jatuh ke pesan cadangan di bawah
     }
 

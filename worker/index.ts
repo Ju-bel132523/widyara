@@ -20,6 +20,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/api/auth-demo": { POST: authDemoPost },
   "/api/pos/products": { GET: posProductsGet },
   "/api/pos/checkout": { POST: posCheckoutPost },
+  "/api/pos/reset": { POST: posResetPost },
   "/api/chat": { POST: chatPost },
 };
 

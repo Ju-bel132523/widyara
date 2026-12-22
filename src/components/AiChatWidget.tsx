@@ -23,7 +23,8 @@ const COPY = {
     open: "Tanya Widi, asisten virtual",
     close: "Tutup chat",
     fallback:
-      "Maaf, Widi sedang tidak bisa menjawab. Silakan hubungi kami lewat email support@widyara.my.id atau WhatsApp 085283212487.",
+      "Maaf, Widi sedang tidak bisa menjawab. Silakan hubungi kami lewat email support@widyara.my.id.",
+        slow: "Pelan-pelan ya, pesannya terlalu cepat. Coba lagi sebentar lagi.",
     suggestions: [
       "Layanan apa saja yang ada?",
       "Fitur apa saja di HRIS?",
@@ -41,6 +42,7 @@ const COPY = {
     close: "Close chat",
     fallback:
       "Sorry, Widi can't answer right now. Please reach us at support@widyara.my.id or WhatsApp 085283212487.",
+        slow: "Easy there, that was a lot of messages. Please try again in a moment.",
     suggestions: [
       "What services do you offer?",
       "What features does the HRIS have?",
@@ -197,9 +199,13 @@ export function AiChatWidget({ lang, hidden, onOpenContact }: AiChatWidgetProps)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history, lang }),
       });
-      const data = (await res.json()) as { success?: boolean; reply?: string };
-      if (res.ok && data.success && data.reply) reply = data.reply;
-    } catch {
+            if (res.status === 429) {
+        reply = t.slow;
+      } else {
+        const data = (await res.json()) as { success?: boolean; reply?: string };
+        if (res.ok && data.success && data.reply) reply = data.reply;
+      }
+    catch {
       // jatuh ke pesan cadangan di bawah
     }
 

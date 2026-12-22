@@ -13,6 +13,7 @@ import { ContactPage } from "./pages/ContactPage";
 import { DemoCatalogPage } from "./pages/DemoCatalogPage";
 import { HomePage } from "./pages/HomePage";
 import { ServicesPage } from "./pages/ServicesPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
 export type DemoSlug =
   | "kasir-pos"
@@ -39,15 +40,16 @@ function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/demo/")) {
     const rawSlug = path.replace("/demo/", "") as DemoSlug;
-    return {
-      route: "demo",
-      demoSlug: VALID_SLUGS.includes(rawSlug) ? rawSlug : null,
-    };
+        return VALID_SLUGS.includes(rawSlug)
+      ? { route: "demo", demoSlug: rawSlug }
+      : { route: "not-found", demoSlug: null };
+    
   }
   if (path === "/demo") return { route: "demo", demoSlug: null };
   if (path === "/layanan" || path === "/services") return { route: "services", demoSlug: null };
   if (path === "/kontak" || path === "/contact") return { route: "contact", demoSlug: null };
-  return { route: "home", demoSlug: null };
+    if (path === "/") return { route: "home", demoSlug: null };
+  return { route: "not-found", demoSlug: null };
 }
 
 export default function App() {
@@ -81,16 +83,22 @@ export default function App() {
   const [demoSlug, setDemoSlug] = useState<DemoSlug | null>(initial.demoSlug);
   const [pageTransitionKey, setPageTransitionKey] = useState<number>(0);
 
-  useEffect(() => {
-    const onPopState = () => {
-      const next = getInitialRoute();
-      setRoute(next.route);
-      setDemoSlug(next.demoSlug);
-      setPageTransitionKey((k) => k + 1);
+    useEffect(() => {
+    if (route !== "not-found") return;
+    const prevTitle = document.title;
+    document.title =
+      lang === "id"
+        ? "Halaman tidak ditemukan — widyara.my.id"
+        : "Page not found — widyara.my.id";
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+      document.title = prevTitle;
     };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [route, lang]);
 
   useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -183,6 +191,7 @@ export default function App() {
           <div className="mx-auto w-full max-w-7xl px-6 py-10">
             {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
             {route === "contact" && <ContactPage lang={lang} onNavigate={navigate} />}
+            {route === "not-found" && <NotFoundPage lang={lang} onNavigate={navigate} />}
             {route === "demo" &&
               (demoSlug ? (
                 renderDemoDetail(demoSlug)

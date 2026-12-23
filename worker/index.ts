@@ -4,6 +4,7 @@ import { onRequestGet as posProductsGet } from "../functions/api/pos/products";
 import { onRequestPost as posCheckoutPost } from "../functions/api/pos/checkout";
 import { onRequestPost as chatPost } from "../functions/api/chat";
 import { onRequestPost as posResetPost } from "../functions/api/pos/reset";
+import { onRequest as hrisApi } from "../functions/api/hris";
 
 interface Env {
   DB: D1Database;
@@ -22,6 +23,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/api/pos/checkout": { POST: posCheckoutPost },
   "/api/pos/reset": { POST: posResetPost },
   "/api/chat": { POST: chatPost },
+  "/api/hris": { GET: hrisApi, POST: hrisApi, DELETE: hrisApi },
 };
 
 const SCHEMA: string[] = [
@@ -29,6 +31,10 @@ const SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS pos_products (id INTEGER PRIMARY KEY AUTOINCREMENT, sku TEXT UNIQUE NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL DEFAULT 100)`,
   `CREATE TABLE IF NOT EXISTS pos_transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_no TEXT UNIQUE NOT NULL, total_amount INTEGER NOT NULL, payment_method TEXT NOT NULL, items_json TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
   `CREATE TABLE IF NOT EXISTS clinic_queues (id INTEGER PRIMARY KEY AUTOINCREMENT, queue_number TEXT NOT NULL, patient_name TEXT NOT NULL, poli TEXT NOT NULL, doctor_name TEXT NOT NULL, status TEXT DEFAULT 'Menunggu', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+  `CREATE TABLE IF NOT EXISTS hris_employees (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT, position TEXT NOT NULL, division TEXT NOT NULL, employment_status TEXT NOT NULL DEFAULT 'Tetap', join_date TEXT NOT NULL, base_salary INTEGER NOT NULL DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+  `CREATE TABLE IF NOT EXISTS hris_attendance (id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL, date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Hadir', check_in TEXT, check_out TEXT, note TEXT, UNIQUE(employee_id, date))`,
+  `CREATE TABLE IF NOT EXISTS hris_leaves (id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'Cuti Tahunan', reason TEXT, status TEXT NOT NULL DEFAULT 'Menunggu', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+  `CREATE TABLE IF NOT EXISTS hris_payroll (id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL, period TEXT NOT NULL, base_salary INTEGER NOT NULL DEFAULT 0, allowance INTEGER NOT NULL DEFAULT 0, deduction INTEGER NOT NULL DEFAULT 0, net_salary INTEGER NOT NULL DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, UNIQUE(employee_id, period))`,
   `INSERT OR IGNORE INTO pos_products (sku, name, category, price, stock) VALUES
     ('PRD-001', 'Kopi Susu Aren Signature', 'Minuman', 22000, 50),
     ('PRD-002', 'Americano Iced', 'Minuman', 18000, 45),
@@ -53,6 +59,21 @@ function ensureSchema(db: D1Database): Promise<void> {
           db.prepare(
             "INSERT INTO clinic_queues (queue_number, patient_name, poli, doctor_name, status) VALUES ('A-001','Budi Santoso','Poli Umum','dr. Hendra Wijaya','Selesai'),('A-002','Siti Aminah','Poli Gigi','drg. Ratna Sari','Diperiksa'),('A-003','Rizky Pratama','Poli Umum','dr. Hendra Wijaya','Menunggu')"
           ),
+        ]);
+      }
+
+      const empRow = await db
+        .prepare("SELECT COUNT(*) AS n FROM hris_employees")
+        .first<{ n: number }>();
+
+      if (!empRow || empRow.n === 0) {
+        await db.batch([
+          db.prepare(`INSERT INTO hris_employees (name, email, position, division, employment_status, join_date, base_salary) VALUES
+            ('Dian Pratama', 'dian@widyara.my.id', 'Operations Lead', 'Operasional', 'Tetap', '2023-03-01', 8500000),
+            ('Nadia Putri', 'nadia@widyara.my.id', 'Client Support', 'Layanan', 'Tetap', '2024-01-15', 5200000),
+            ('Rizky Hidayat', 'rizky@widyara.my.id', 'Field Technician', 'Teknis', 'Kontrak', '2024-06-10', 4800000),
+            ('Sari Wulandari', 'sari@widyara.my.id', 'Finance Staff', 'Keuangan', 'Tetap', '2022-11-05', 6000000)
+          `),
         ]);
       }
     })().catch((err) => {
@@ -162,10 +183,10 @@ const DEMO_META: Record<
     image: "kasir-pos.jpg",
   },
   "/studi-kasus": {
-  title: "Studi Kasus Simulasi | Widyara",
-  description:
-    "Contoh skenario UMKM yang disimulasikan dengan sistem Widyara: POS, ERP, Klinik, dan HRIS.",
-  image: "kasir-pos.jpg",
+    title: "Studi Kasus Simulasi | Widyara",
+    description:
+      "Contoh skenario UMKM yang disimulasikan dengan sistem Widyara: POS, ERP, Klinik, dan HRIS.",
+    image: "kasir-pos.jpg",
   },
 };
 

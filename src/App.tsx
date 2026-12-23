@@ -41,15 +41,15 @@ function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/demo/")) {
     const rawSlug = path.replace("/demo/", "") as DemoSlug;
-        return VALID_SLUGS.includes(rawSlug)
+    return VALID_SLUGS.includes(rawSlug)
       ? { route: "demo", demoSlug: rawSlug }
       : { route: "not-found", demoSlug: null };
-    
   }
   if (path === "/demo") return { route: "demo", demoSlug: null };
   if (path === "/layanan" || path === "/services") return { route: "services", demoSlug: null };
   if (path === "/kontak" || path === "/contact") return { route: "contact", demoSlug: null };
-    if (path === "/") return { route: "home", demoSlug: null };
+  if (path === "/privacy") return { route: "privacy", demoSlug: null };
+  if (path === "/") return { route: "home", demoSlug: null };
   return { route: "not-found", demoSlug: null };
 }
 
@@ -84,7 +84,7 @@ export default function App() {
   const [demoSlug, setDemoSlug] = useState<DemoSlug | null>(initial.demoSlug);
   const [pageTransitionKey, setPageTransitionKey] = useState<number>(0);
 
-    useEffect(() => {
+  useEffect(() => {
     if (route !== "not-found") return;
     const prevTitle = document.title;
     document.title =
@@ -136,7 +136,9 @@ export default function App() {
             : "/demo"
           : nextRoute === "services"
             ? "/layanan"
-            : "/kontak";
+            : nextRoute === "privacy"
+              ? "/privacy"
+              : "/kontak";
 
     window.history.pushState({}, "", targetPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -177,7 +179,6 @@ export default function App() {
         }
       `}</style>
 
-
       <Navbar
         lang={lang}
         onToggleLang={setLang}
@@ -193,6 +194,7 @@ export default function App() {
             {route === "services" && <ServicesPage lang={lang} onNavigate={navigate} />}
             {route === "contact" && <ContactPage lang={lang} onNavigate={navigate} />}
             {route === "not-found" && <NotFoundPage lang={lang} onNavigate={navigate} />}
+            {route === "privacy" && <PrivacyPage lang={lang} onNavigate={navigate} />}
             {route === "demo" &&
               (demoSlug ? (
                 renderDemoDetail(demoSlug)
@@ -204,7 +206,7 @@ export default function App() {
       </main>
 
       <Footer lang={lang} />
-            <AiChatWidget
+      <AiChatWidget
         lang={lang}
         hidden={route === "demo" && (demoSlug === "chatbot-cs" || demoSlug === "chatbot-leads")}
         onOpenContact={() => navigate("contact", null)}

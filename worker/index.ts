@@ -161,6 +161,12 @@ const DEMO_META: Record<
       "Proses kerja Widyara: konsultasi, penawaran, pengembangan bertahap, demo, dan serah terima sistem.",
     image: "kasir-pos.jpg",
   },
+  "/studi-kasus": {
+  title: "Studi Kasus Simulasi | Widyara",
+  description:
+    "Contoh skenario UMKM yang disimulasikan dengan sistem Widyara: POS, ERP, Klinik, dan HRIS.",
+  image: "kasir-pos.jpg",
+  },
 };
 
 function escapeHtml(value: string): string {
@@ -298,7 +304,7 @@ export default {
         return serveDemoPage(request, env, url, meta);
       }
 
-      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy", "/cara-kerja"];
+      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy", "/cara-kerja", "/studi-kasus"];
       const isDemoPage = path.startsWith("/demo/");
       const isStaticFile = /\.(js|css|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|json|txt|xml|map)$/i.test(path);
 

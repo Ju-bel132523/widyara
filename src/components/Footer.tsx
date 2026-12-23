@@ -34,6 +34,14 @@ export function Footer({ lang, onNavigate }: FooterProps) {
           >
             {lang === "id" ? "Kebijakan Privasi" : "Privacy Policy"}
           </button>
+
+          <button
+             type="button"
+             onClick={() => onNavigate?.("case-studies")}
+             className="hover:text-foreground hover:underline"
+          >
+            {lang === "id" ? "Studi Kasus" : "Case Studies"}
+          </button>
         </div>
       </div>
     </footer>

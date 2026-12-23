@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Lang, TRANSLATIONS } from "../data/i18n";
 import logo from "../Assets/Services/logo-widyara.webp";
 
-export type PageRoute = "home" | "demo" | "services" | "contact" | "not-found";
+export type PageRoute = "home" | "services" | "contact" | "demo" | "not-found" | "privacy";
 
 interface NavbarProps {
   lang: Lang;

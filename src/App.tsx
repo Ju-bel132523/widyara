@@ -52,8 +52,8 @@ function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
   if (path === "/kontak" || path === "/contact") return { route: "contact", demoSlug: null };
   if (path === "/privacy") return { route: "privacy", demoSlug: null };
   if (path === "/cara-kerja") return { route: "how-it-works", demoSlug: null };
-  if (path === "/") return { route: "home", demoSlug: null };
   if (path === "/studi-kasus") return { route: "case-studies", demoSlug: null };
+  if (path === "/") return { route: "home", demoSlug: null };
   return { route: "not-found", demoSlug: null };
 }
 
@@ -145,9 +145,9 @@ export default function App() {
               ? "/privacy"
               : nextRoute === "how-it-works"
                 ? "/cara-kerja"
-               : nextRoute === "case-studies"
+                : nextRoute === "case-studies"
                   ? "/studi-kasus"
-                : "/kontak";
+                  : "/kontak";
 
     window.history.pushState({}, "", targetPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -205,8 +205,8 @@ export default function App() {
             {route === "not-found" && <NotFoundPage lang={lang} onNavigate={navigate} />}
             {route === "privacy" && <PrivacyPage lang={lang} onNavigate={navigate} />}
             {route === "how-it-works" && <HowItWorksPage lang={lang} onNavigate={navigate} />}
-            {route === "demo" &&
             {route === "case-studies" && <CaseStudiesPage lang={lang} onNavigate={navigate} />}
+            {route === "demo" &&
               (demoSlug ? (
                 renderDemoDetail(demoSlug)
               ) : (

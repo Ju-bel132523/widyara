@@ -22,6 +22,13 @@ export function Footer({ lang, onNavigate }: FooterProps) {
           <span>© 2026 widyara.my.id. {t.rights}</span>
           <button
             type="button"
+            onClick={() => onNavigate?.("how-it-works")}
+            className="hover:text-foreground hover:underline"
+          >
+            {lang === "id" ? "Cara Kerja" : "How It Works"}
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate?.("privacy")}
             className="hover:text-foreground hover:underline"
           >

@@ -1,4 +1,3 @@
-
 interface Env {
   DB: D1Database;
 }
@@ -28,6 +27,22 @@ const jsonResponse = (
     },
   });
 };
+
+function getJakartaDatePrefix(): string {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+
+  const year = parts.find((p) => p.type === "year")?.value ?? "0000";
+  const month = parts.find((p) => p.type === "month")?.value ?? "00";
+  const day = parts.find((p) => p.type === "day")?.value ?? "00";
+
+  return `${year}${month}${day}`;
+}
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
@@ -163,7 +178,29 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       });
     }
 
-    const invoiceNo = `INV-${crypto.randomUUID()}`;
+    // Format invoice ramah kasir: INV-YYYYMMDD-0001
+    const datePrefix = getJakartaDatePrefix();
+    const invoicePrefix = `INV-${datePrefix}-`;
+
+    const lastRow = await env.DB.prepare(
+      `SELECT invoice_no
+       FROM pos_transactions
+       WHERE invoice_no LIKE ?
+       ORDER BY invoice_no DESC
+       LIMIT 1`
+    )
+      .bind(`${invoicePrefix}%`)
+      .first<{ invoice_no: string }>();
+
+    let nextSeq = 1;
+    if (lastRow?.invoice_no) {
+      const lastSeq = Number(lastRow.invoice_no.slice(invoicePrefix.length));
+      if (Number.isFinite(lastSeq) && lastSeq > 0) {
+        nextSeq = lastSeq + 1;
+      }
+    }
+
+    const invoiceNo = `${invoicePrefix}${String(nextSeq).padStart(4, "0")}`;
 
     const statements: D1PreparedStatement[] = [];
 

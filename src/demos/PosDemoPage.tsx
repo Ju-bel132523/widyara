@@ -53,6 +53,7 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
     total: number;
     method: string;
   } | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   const copy = {
     id: {
@@ -109,23 +110,6 @@ export function PosDemoPage({ lang, onNavigate }: PosDemoPageProps) {
     },
   }[lang];
 
-  const [resetting, setResetting] = useState(false);
-
-const handleResetDemo = async () => {
-  if (!window.confirm(lang === "id" ? "Reset semua stok dan transaksi demo?" : "Reset all demo stock and transactions?")) return;
-  setResetting(true);
-  try {
-    const res = await fetch("/api/pos/reset", { method: "POST" });
-    if (res.ok) {
-      setCart([]);
-      setReceipt(null);
-      await loadProducts();
-    }
-  } finally {
-    setResetting(false);
-  }
-};
-  
   const loadProducts = async () => {
     setLoadingProducts(true);
     try {
@@ -146,6 +130,28 @@ const handleResetDemo = async () => {
       void loadProducts();
     }
   }, [loggedIn]);
+
+  const handleResetDemo = async () => {
+    if (
+      !window.confirm(
+        lang === "id"
+          ? "Reset semua stok dan transaksi demo?"
+          : "Reset all demo stock and transactions?"
+      )
+    )
+      return;
+    setResetting(true);
+    try {
+      const res = await fetch("/api/pos/reset", { method: "POST" });
+      if (res.ok) {
+        setCart([]);
+        setReceipt(null);
+        await loadProducts();
+      }
+    } finally {
+      setResetting(false);
+    }
+  };
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -266,7 +272,7 @@ const handleResetDemo = async () => {
         <button
           type="button"
           onClick={() => onNavigate("demo", null)}
-          className="rounded-sm border border-border bg-card px-4 py-2 text-sm font-medium text-foreground/90 transition hover:border-foreground"
+          className="min-h-[44px] rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground/90 transition hover:border-foreground"
         >
           {copy.backHub}
         </button>
@@ -291,7 +297,7 @@ const handleResetDemo = async () => {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:bg-muted"
+                className="mt-1.5 min-h-[44px] w-full rounded-sm border border-border bg-muted px-3.5 py-3 text-base text-foreground outline-none focus:border-accent focus:bg-muted sm:text-sm"
               />
             </div>
 
@@ -304,7 +310,7 @@ const handleResetDemo = async () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-accent focus:bg-muted"
+                className="mt-1.5 min-h-[44px] w-full rounded-sm border border-border bg-muted px-3.5 py-3 text-base text-foreground outline-none focus:border-accent focus:bg-muted sm:text-sm"
               />
             </div>
 
@@ -321,7 +327,7 @@ const handleResetDemo = async () => {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-60"
             >
               {loginLoading ? copy.loggingIn : copy.loginBtn}
             </button>
@@ -330,31 +336,33 @@ const handleResetDemo = async () => {
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="space-y-4 rounded-lg border border-border bg-card p-6 lg:col-span-2">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-bold text-foreground">
                 {copy.catalogTitle} {loadingProducts ? "• ..." : ""}
               </h1>
               <div className="flex items-center gap-2">
-  <button
-    type="button"
-    onClick={handleResetDemo}
-    disabled={resetting}
-    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono disabled:opacity-50"
-  >
-    {resetting ? copy.resetting : copy.resetBtn}
-  </button>
-  <button
-    type="button"
-    onClick={() => {
-      setLoggedIn(false);
-      setCart([]);
-      setReceipt(null);
-    }}
-    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted font-mono"
-  >
-    {copy.logoutBtn}
-  </button>
-</div>
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  disabled={resetting}
+                  aria-label={copy.resetBtn}
+                  className="min-h-[44px] rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted font-mono disabled:opacity-50"
+                >
+                  {resetting ? copy.resetting : copy.resetBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoggedIn(false);
+                    setCart([]);
+                    setReceipt(null);
+                  }}
+                  aria-label={copy.logoutBtn}
+                  className="min-h-[44px] rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted font-mono"
+                >
+                  {copy.logoutBtn}
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-3.5 sm:grid-cols-2">
@@ -376,7 +384,7 @@ const handleResetDemo = async () => {
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between">
+                  <div className="mt-4 flex items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">
                       {copy.stockLabel}: <strong>{prod.stock}</strong>
                     </span>
@@ -384,7 +392,8 @@ const handleResetDemo = async () => {
                       type="button"
                       disabled={prod.stock <= 0}
                       onClick={() => addToCart(prod)}
-                      className="rounded-sm bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-accent/85 disabled:opacity-40"
+                      aria-label={`${copy.addBtn} ${prod.name}`}
+                      className="min-h-[44px] rounded-sm bg-accent px-4 py-2.5 text-xs font-medium text-white transition hover:bg-accent/85 disabled:opacity-40"
                     >
                       {copy.addBtn}
                     </button>
@@ -421,25 +430,27 @@ const handleResetDemo = async () => {
                     key={product.id}
                     className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted p-3"
                   >
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground">{product.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatRp(product.price * qty)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => updateQty(product.id, -1)}
-                        className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-medium text-foreground/90"
+                        aria-label={`Kurangi ${product.name}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-base font-medium text-foreground/90"
                       >
                         -
                       </button>
-                      <span className="w-6 text-center text-sm font-medium">{qty}</span>
+                      <span className="w-7 text-center text-sm font-medium">{qty}</span>
                       <button
                         type="button"
                         onClick={() => updateQty(product.id, 1)}
-                        className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-medium text-foreground/90"
+                        aria-label={`Tambah ${product.name}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-base font-medium text-foreground/90"
                       >
                         +
                       </button>
@@ -456,7 +467,7 @@ const handleResetDemo = async () => {
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="mt-1.5 w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground"
+                className="mt-1.5 min-h-[44px] w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground"
               >
                 <option value="QRIS">QRIS</option>
                 <option value="Tunai">Tunai / Cash</option>
@@ -475,7 +486,7 @@ const handleResetDemo = async () => {
               type="button"
               disabled={!cart.length || checkingOut}
               onClick={handleCheckout}
-              className="w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-sm btn-primary px-4 py-3 text-sm font-medium text-white transition disabled:opacity-50"
             >
               {checkingOut ? copy.checkoutBusy : copy.checkoutBtn}
             </button>
@@ -484,4 +495,4 @@ const handleResetDemo = async () => {
       )}
     </div>
   );
-    }
+}

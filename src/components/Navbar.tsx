@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Lang, TRANSLATIONS } from "../data/i18n";
 import logo from "../Assets/Services/logo-widyara.webp";
 
-export type PageRoute = "home" | "services" | "contact" | "demo" | "not-found" | "privacy";
+export type PageRoute =
+  | "home"
+  | "services"
+  | "contact"
+  | "demo"
+  | "not-found"
+  | "privacy"
+  | "how-it-works";
 
 interface NavbarProps {
   lang: Lang;
@@ -48,6 +55,7 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
   const items: { key: PageRoute; label: string }[] = [
     { key: "home", label: t.home },
     { key: "services", label: t.services },
+    { key: "how-it-works", label: lang === "id" ? "Cara Kerja" : "How It Works" },
     { key: "demo", label: t.demo },
     { key: "contact", label: t.contact },
   ];
@@ -59,7 +67,7 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
 
   return (
     <>
-            <div className="widyara-marquee overflow-hidden border-b border-border bg-muted">
+      <div className="widyara-marquee overflow-hidden border-b border-border bg-muted">
         <div className="widyara-marquee-track py-2 font-mono text-[11px] uppercase text-muted-foreground">
           {[0, 1].map((dup) => (
             <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
@@ -76,7 +84,7 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
 
       <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-4">
-            <button type="button" onClick={() => go("home")} aria-label="Widyara">
+          <button type="button" onClick={() => go("home")} aria-label="Widyara">
             <img src={logo} alt="Widyara" className="h-9 w-auto md:h-10" />
           </button>
 

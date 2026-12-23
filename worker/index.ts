@@ -155,6 +155,12 @@ const DEMO_META: Record<
       "Kebijakan privasi layanan Widyara Digital Solusindo, termasuk pengelolaan data formulir dan chat asisten virtual.",
     image: "kasir-pos.jpg",
   },
+  "/cara-kerja": {
+    title: "Cara Kerja | Widyara",
+    description:
+      "Proses kerja Widyara: konsultasi, penawaran, pengembangan bertahap, demo, dan serah terima sistem.",
+    image: "kasir-pos.jpg",
+  },
 };
 
 function escapeHtml(value: string): string {
@@ -292,7 +298,7 @@ export default {
         return serveDemoPage(request, env, url, meta);
       }
 
-      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy"];
+      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy", "/cara-kerja"];
       const isDemoPage = path.startsWith("/demo/");
       const isStaticFile = /\.(js|css|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|json|txt|xml|map)$/i.test(path);
 

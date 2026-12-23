@@ -97,7 +97,6 @@ async function checkRateLimit(request: Request): Promise<Response | null> {
   return null;
 }
 
-// Metadata khusus setiap halaman demo.
 const DEMO_META: Record<
   string,
   { title: string; description: string; image: string }
@@ -150,6 +149,12 @@ const DEMO_META: Record<
       "Integrasikan inventaris, gudang, aset, keuangan, dan operasional bisnis.",
     image: "erp.jpg",
   },
+  "/privacy": {
+    title: "Kebijakan Privasi | Widyara",
+    description:
+      "Kebijakan privasi layanan Widyara Digital Solusindo, termasuk pengelolaan data formulir dan chat asisten virtual.",
+    image: "kasir-pos.jpg",
+  },
 };
 
 function escapeHtml(value: string): string {
@@ -166,7 +171,6 @@ async function serveDemoPage(
   url: URL,
   meta: (typeof DEMO_META)[string]
 ): Promise<Response> {
-  // Ambil HTML React utama dari Cloudflare Assets.
   const indexUrl = new URL("/index.html", url);
   const assetResponse = await env.ASSETS.fetch(
     new Request(indexUrl.toString(), {
@@ -179,12 +183,6 @@ async function serveDemoPage(
 
   let html = await assetResponse.text();
 
-  // Hapus metadata global agar tidak terjadi duplikasi.
-  html = html.replace(
-    /<meta\b(?=[^>]*(?:property|name)=["'](?:og:|twitter:|description))/gi,
-    (tag) => tag
-  );
-
   html = html.replace(
     /<meta\b[^>]*(?:property|name)=["'](?:og:[^"']*|twitter:[^"']*|description)["'][^>]*\/?>/gi,
     ""
@@ -193,9 +191,7 @@ async function serveDemoPage(
   const title = escapeHtml(meta.title);
   const description = escapeHtml(meta.description);
   const pageUrl = escapeHtml(url.origin + url.pathname);
-  const imageUrl = escapeHtml(
-    `${url.origin}/og/${meta.image}`
-  );
+  const imageUrl = escapeHtml(`${url.origin}/og/${meta.image}`);
 
   const metadata = `
     <title>${title}</title>
@@ -288,7 +284,6 @@ export default {
       });
     }
 
-    // Preview metadata khusus halaman demo + 404 beneran.
     if (request.method === "GET" || request.method === "HEAD") {
       const path = url.pathname.replace(/\/+$/, "") || "/";
       const meta = DEMO_META[path];
@@ -297,7 +292,7 @@ export default {
         return serveDemoPage(request, env, url, meta);
       }
 
-      const validPages = ["/", "/layanan", "/demo", "/kontak"];
+      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy"];
       const isDemoPage = path.startsWith("/demo/");
       const isStaticFile = /\.(js|css|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|json|txt|xml|map)$/i.test(path);
 

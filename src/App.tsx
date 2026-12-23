@@ -14,6 +14,7 @@ import { DemoCatalogPage } from "./pages/DemoCatalogPage";
 import { HomePage } from "./pages/HomePage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 
 export type DemoSlug =
   | "kasir-pos"

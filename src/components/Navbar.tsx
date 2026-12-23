@@ -9,7 +9,8 @@ export type PageRoute =
   | "demo"
   | "not-found"
   | "privacy"
-  | "how-it-works";
+  | "how-it-works"
+  | "case-studies";
 
 interface NavbarProps {
   lang: Lang;
@@ -53,12 +54,13 @@ export function Navbar({ lang, onToggleLang, route, onNavigate }: NavbarProps) {
   const [open, setOpen] = useState(false);
 
   const items: { key: PageRoute; label: string }[] = [
-    { key: "home", label: t.home },
-    { key: "services", label: t.services },
-    { key: "how-it-works", label: lang === "id" ? "Cara Kerja" : "How It Works" },
-    { key: "demo", label: t.demo },
-    { key: "contact", label: t.contact },
-  ];
+  { key: "home", label: t.home },
+  { key: "services", label: t.services },
+  { key: "how-it-works", label: lang === "id" ? "Cara Kerja" : "How It Works" },
+  { key: "case-studies", label: lang === "id" ? "Studi Kasus" : "Case Studies" },
+  { key: "demo", label: t.demo },
+  { key: "contact", label: t.contact },
+];
 
   const go = (key: PageRoute) => {
     setOpen(false);

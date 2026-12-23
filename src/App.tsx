@@ -15,6 +15,7 @@ import { HomePage } from "./pages/HomePage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
+import { HowItWorksPage } from "./pages/HowItWorksPage";
 
 export type DemoSlug =
   | "kasir-pos"
@@ -49,6 +50,7 @@ function getInitialRoute(): { route: PageRoute; demoSlug: DemoSlug | null } {
   if (path === "/layanan" || path === "/services") return { route: "services", demoSlug: null };
   if (path === "/kontak" || path === "/contact") return { route: "contact", demoSlug: null };
   if (path === "/privacy") return { route: "privacy", demoSlug: null };
+  if (path === "/cara-kerja") return { route: "how-it-works", demoSlug: null };
   if (path === "/") return { route: "home", demoSlug: null };
   return { route: "not-found", demoSlug: null };
 }
@@ -79,6 +81,7 @@ export default function App() {
         ? "widyara.my.id — Solusi Digital & Sistem Operasional"
         : "widyara.my.id — Digital Solutions & Business Systems";
   }, [lang]);
+
   const initial = getInitialRoute();
   const [route, setRoute] = useState<PageRoute>(initial.route);
   const [demoSlug, setDemoSlug] = useState<DemoSlug | null>(initial.demoSlug);
@@ -138,7 +141,9 @@ export default function App() {
             ? "/layanan"
             : nextRoute === "privacy"
               ? "/privacy"
-              : "/kontak";
+              : nextRoute === "how-it-works"
+                ? "/cara-kerja"
+                : "/kontak";
 
     window.history.pushState({}, "", targetPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -195,6 +200,7 @@ export default function App() {
             {route === "contact" && <ContactPage lang={lang} onNavigate={navigate} />}
             {route === "not-found" && <NotFoundPage lang={lang} onNavigate={navigate} />}
             {route === "privacy" && <PrivacyPage lang={lang} onNavigate={navigate} />}
+            {route === "how-it-works" && <HowItWorksPage lang={lang} onNavigate={navigate} />}
             {route === "demo" &&
               (demoSlug ? (
                 renderDemoDetail(demoSlug)
@@ -205,7 +211,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer lang={lang} />
+      <Footer lang={lang} onNavigate={(r) => navigate(r, null)} />
       <AiChatWidget
         lang={lang}
         hidden={route === "demo" && (demoSlug === "chatbot-cs" || demoSlug === "chatbot-leads")}

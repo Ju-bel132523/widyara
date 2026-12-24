@@ -39,14 +39,27 @@ interface Leave {
   created_at: string;
 }
 
-interface Payroll {
+interface PayrollV2 {
   id: number;
   employee_id: number;
+  employee_name: string;
+  position: string;
+  division: string;
   period: string;
   base_salary: number;
-  allowance: number;
-  deduction: number;
+  fixed_allowance: number;
+  variable_allowance: number;
+  overtime_pay: number;
+  overtime_hours: number;
+  bpjs_health: number;
+  bpjs_employment: number;
+  pph21: number;
+  late_deduction: number;
+  late_count: number;
+  gross_salary: number;
+  total_deduction: number;
   net_salary: number;
+  status: string;
 }
 
 interface Summary {
@@ -70,6 +83,10 @@ function formatRp(n: number): string {
   }).format(n);
 }
 
+function formatNumber(n: number): string {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(n);
+}
+
 function initials(name: string): string {
   return name
     .split(" ")
@@ -84,13 +101,43 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [leaves, setLeaves] = useState<Leave[]>([]);
-  const [payroll, setPayroll] = useState<Payroll[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(false);
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
-  const [period] = useState(() => new Date().toISOString().slice(0, 7));
 
-  // Form states
+  const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7));
+  const [payrollList, setPayrollList] = useState<PayrollV2[]>([]);
+  const [grandTotal, setGrandTotal] = useState({
+    base: 0,
+    allowance: 0,
+    gross: 0,
+    deduction: 0,
+    net: 0,
+  });
+
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailAuto, setDetailAuto] = useState<{
+    overtime_hours: number;
+    late_count: number;
+    overtime_pay: number;
+    bpjs_health: number;
+    bpjs_employment: number;
+    pph21: number;
+    late_deduction: number;
+    gross_salary: number;
+    total_deduction: number;
+    net_salary: number;
+  } | null>(null);
+  const [detailForm, setDetailForm] = useState({
+    base_salary: 0,
+    fixed_allowance: 0,
+    variable_allowance: 0,
+    status: "Draft",
+  });
+  const [showSlip, setShowSlip] = useState(false);
+
+  // Other forms
   const [newEmp, setNewEmp] = useState({
     name: "",
     email: "",
@@ -113,11 +160,6 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
     end_date: today,
     type: "Cuti Tahunan",
     reason: "",
-  });
-  const [payForm, setPayForm] = useState({
-    employee_id: 0,
-    allowance: 500000,
-    deduction: 0,
   });
 
   const copy = {
@@ -188,18 +230,15 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [empRes, attRes, leaveRes, payRes, sumRes] = await Promise.all([
+      const [empRes, attRes, leaveRes, sumRes] = await Promise.all([
         fetch("/api/hris?action=employees"),
         fetch(`/api/hris?action=attendance&date=${today}`),
         fetch("/api/hris?action=leaves"),
-        fetch(`/api/hris?action=payroll&period=${period}`),
         fetch("/api/hris?action=summary"),
       ]);
-
       const empData = await empRes.json();
       const attData = await attRes.json();
       const leaveData = await leaveRes.json();
-      const payData = await payRes.json();
       const sumData = await sumRes.json();
 
       if (empData.success) {
@@ -210,22 +249,104 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
         if (empData.data.length && leaveForm.employee_id === 0) {
           setLeaveForm((f) => ({ ...f, employee_id: empData.data[0].id }));
         }
-        if (empData.data.length && payForm.employee_id === 0) {
-          setPayForm((f) => ({ ...f, employee_id: empData.data[0].id }));
-        }
       }
       if (attData.success) setAttendance(attData.data);
       if (leaveData.success) setLeaves(leaveData.data);
-      if (payData.success) setPayroll(payData.data);
       if (sumData.success) setSummary(sumData.data);
     } finally {
       setLoading(false);
     }
   };
 
+  const loadPayrollV2 = async (p: string) => {
+    const res = await fetch(`/api/hris?action=payroll-v2&period=${p}`);
+    const data = await res.json();
+    if (data.success) {
+      setPayrollList(data.data);
+      setGrandTotal(
+        data.grandTotal ?? { base: 0, allowance: 0, gross: 0, deduction: 0, net: 0 }
+      );
+    }
+  };
+
   useEffect(() => {
     void loadAll();
   }, []);
+
+  useEffect(() => {
+    if (tab === "payroll") void loadPayrollV2(period);
+  }, [tab, period]);
+
+  const loadDetail = async (employeeId: number, p: string) => {
+    setDetailLoading(true);
+    setSelectedEmployeeId(employeeId);
+    try {
+      const res = await fetch(
+        `/api/hris?action=payroll-v2-detail&employee_id=${employeeId}&period=${p}`
+      );
+      const data = await res.json();
+      if (data.success) {
+        setDetailAuto(data.auto);
+        setDetailForm({
+          base_salary: data.existing?.base_salary ?? data.employee.base_salary ?? 0,
+          fixed_allowance: data.existing?.fixed_allowance ?? 0,
+          variable_allowance: data.existing?.variable_allowance ?? 0,
+          status: data.existing?.status ?? "Draft",
+        });
+      }
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const recalcDetail = async () => {
+    if (selectedEmployeeId == null) return;
+    await loadDetail(selectedEmployeeId, period);
+  };
+
+  const saveDetail = async () => {
+    if (selectedEmployeeId == null || !detailAuto) return;
+    const res = await fetch("/api/hris?action=payroll-v2-save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employee_id: selectedEmployeeId,
+        period,
+        base_salary: detailForm.base_salary,
+        fixed_allowance: detailForm.fixed_allowance,
+        variable_allowance: detailForm.variable_allowance,
+        overtime_hours: detailAuto.overtime_hours,
+        late_count: detailAuto.late_count,
+        status: detailForm.status,
+      }),
+    });
+    if (res.ok) {
+      await loadPayrollV2(period);
+      await loadDetail(selectedEmployeeId, period);
+    }
+  };
+
+  const finalizeDetail = async () => {
+    if (selectedEmployeeId == null) return;
+    await fetch("/api/hris?action=payroll-v2-finalize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employee_id: selectedEmployeeId, period }),
+    });
+    setDetailForm((f) => ({ ...f, status: "Final" }));
+    await loadPayrollV2(period);
+  };
+
+  const draftDetail = async () => {
+    if (selectedEmployeeId == null) return;
+    await fetch("/api/hris?action=payroll-v2-draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employee_id: selectedEmployeeId, period }),
+    });
+    setDetailForm((f) => ({ ...f, status: "Draft" }));
+    await loadPayrollV2(period);
+  };
 
   const createEmployee = async () => {
     if (!newEmp.name || !newEmp.position) return;
@@ -306,23 +427,6 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
     await loadAll();
   };
 
-  const savePayroll = async () => {
-    const emp = employees.find((e) => e.id === payForm.employee_id);
-    if (!emp) return;
-    const res = await fetch("/api/hris?action=payroll-save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        employee_id: emp.id,
-        period,
-        base_salary: emp.base_salary,
-        allowance: Number(payForm.allowance),
-        deduction: Number(payForm.deduction),
-      }),
-    });
-    if (res.ok) await loadAll();
-  };
-
   const statPresent =
     summary?.attendanceByStatus.find((s) => s.status === "Hadir")?.n ?? 0;
   const statWfh =
@@ -342,7 +446,15 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
   const donutCirc = 2 * Math.PI * donutRadius;
   const donutOffset = donutCirc - (presentPct / 100) * donutCirc;
 
-  const sidebarGroups = copy.navGroups;
+  const detailEmployee = useMemo(
+    () => employees.find((e) => e.id === selectedEmployeeId) ?? null,
+    [employees, selectedEmployeeId]
+  );
+
+  const detailGross =
+    detailForm.base_salary + detailForm.fixed_allowance + detailForm.variable_allowance + (detailAuto?.overtime_pay ?? 0);
+  const detailDeduction = detailAuto?.total_deduction ?? 0;
+  const detailNet = detailGross - detailDeduction;
 
   return (
     <div className="space-y-4">
@@ -359,7 +471,7 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-white shadow-sm print:hidden">
         {/* Topbar */}
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
@@ -409,7 +521,7 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
             </div>
 
             <div className="space-y-4">
-              {sidebarGroups.map((group) => (
+              {copy.navGroups.map((group) => (
                 <div key={group.title}>
                   <div className="mb-1.5 px-2 text-[10px] font-semibold tracking-wider text-muted-foreground">
                     {group.title}
@@ -469,7 +581,7 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
               </div>
             )}
 
-            {/* Hero banner */}
+             {/* DASHBOARD */}
             {tab === "dashboard" && (
               <>
                 <div className="rounded-xl bg-gradient-to-r from-accent via-blue-600 to-teal-600 p-6 text-white">
@@ -495,7 +607,6 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
                   </div>
                 </div>
 
-                {/* Stat cards */}
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
                     <div className="text-xs font-medium text-muted-foreground">
@@ -558,7 +669,6 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
                   </div>
                 </div>
 
-                {/* Action + Attendance */}
                 <div className="grid gap-4 lg:grid-cols-5">
                   <div className="rounded-xl border border-border bg-white p-5 shadow-sm lg:col-span-3">
                     <div className="flex items-center justify-between">
@@ -715,7 +825,8 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
               </>
             )}
 
-             {tab === "employees" && (
+             {/* EMPLOYEES */}
+            {tab === "employees" && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
                   <h2 className="text-base font-bold text-foreground">
@@ -838,6 +949,7 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
               </div>
             )}
 
+            {/* ATTENDANCE */}
             {tab === "attendance" && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
@@ -943,6 +1055,7 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
               </div>
             )}
 
+            {/* LEAVES */}
             {tab === "leaves" && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
@@ -1089,104 +1202,504 @@ export function HrisDemoPage({ lang, onNavigate }: HrisDemoPageProps) {
               </div>
             )}
 
+            {/* PAYROLL V2 */}
             {tab === "payroll" && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4 shadow-sm">
                   <h2 className="text-base font-bold text-foreground">
-                    {lang === "id" ? "Payroll Bulan Ini" : "This Month's Payroll"} —{" "}
-                    {period}
+                    Payroll
                   </h2>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                    <select
-                      value={payForm.employee_id}
-                      onChange={(e) =>
-                        setPayForm({
-                          ...payForm,
-                          employee_id: Number(e.target.value),
-                        })
-                      }
-                      className="min-h-[44px] rounded-sm border border-border bg-muted px-3 py-2 text-sm"
-                    >
-                      {employees.map((emp) => (
-                        <option key={emp.id} value={emp.id}>
-                          {emp.name}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-muted-foreground">
+                      Periode
+                    </label>
                     <input
-                      type="number"
-                      placeholder={
-                        lang === "id" ? "Tunjangan" : "Allowance"
-                      }
-                      value={payForm.allowance}
-                      onChange={(e) =>
-                        setPayForm({
-                          ...payForm,
-                          allowance: Number(e.target.value),
-                        })
-                      }
-                      className="min-h-[44px] rounded-sm border border-border bg-muted px-3 py-2 text-sm"
-                    />
-                    <input
-                      type="number"
-                      placeholder={
-                        lang === "id" ? "Potongan" : "Deduction"
-                      }
-                      value={payForm.deduction}
-                      onChange={(e) =>
-                        setPayForm({
-                          ...payForm,
-                          deduction: Number(e.target.value),
-                        })
-                      }
-                      className="min-h-[44px] rounded-sm border border-border bg-muted px-3 py-2 text-sm"
+                      type="month"
+                      value={period}
+                      onChange={(e) => setPeriod(e.target.value)}
+                      className="min-h-[40px] rounded-sm border border-border bg-muted px-3 py-1.5 text-sm"
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={savePayroll}
-                    className="mt-3 min-h-[44px] rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent/85"
-                  >
-                    {lang === "id" ? "Simpan Payroll" : "Save Payroll"}
-                  </button>
                 </div>
 
-                <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-                  {payroll.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      {lang === "id"
-                        ? "Belum ada data payroll bulan ini."
-                        : "No payroll data this month."}
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {payroll.map((p) => {
-                        const emp = employees.find((e) => e.id === p.employee_id);
-                        return (
-                          <div
-                            key={p.id}
-                            className="grid grid-cols-2 gap-2 rounded-lg border border-border px-3 py-2 text-sm sm:grid-cols-4"
+                <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-border bg-muted/40 text-[10px] uppercase tracking-wide text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-2">Karyawan</th>
+                        <th className="px-3 py-2 text-right">Gaji Pokok</th>
+                        <th className="px-3 py-2 text-right">Tunjangan</th>
+                        <th className="px-3 py-2 text-right">Gross</th>
+                        <th className="px-3 py-2 text-right">Potongan</th>
+                        <th className="px-3 py-2 text-right">Take Home Pay</th>
+                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {payrollList.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={8}
+                            className="px-3 py-6 text-center text-sm text-muted-foreground"
                           >
-                            <span className="font-medium">
-                              {emp?.name ?? `#${p.employee_id}`}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {lang === "id" ? "Tunjangan" : "Allowance"}:{" "}
-                              {formatRp(p.allowance)}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {lang === "id" ? "Potongan" : "Deduction"}:{" "}
-                              {formatRp(p.deduction)}
-                            </span>
-                            <span className="text-sm font-bold text-accent">
-                              {formatRp(p.net_salary)}
+                            Belum ada payroll untuk periode ini. Klik "Input"
+                            pada karyawan di bawah.
+                          </td>
+                        </tr>
+                      ) : (
+                        payrollList.map((p) => (
+                          <tr key={p.id} className="border-b border-border">
+                            <td className="px-3 py-2">
+                              <div className="font-semibold">
+                                {p.employee_name}
+                              </div>
+                              <div className="text-[10px] text-muted-foreground">
+                                {p.position} • {p.division}
+                              </div>
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              {formatNumber(p.base_salary)}
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              {formatNumber(
+                                p.fixed_allowance + p.variable_allowance
+                              )}
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              {formatNumber(p.gross_salary)}
+                            </td>
+                            <td className="px-3 py-2 text-right text-orange-600">
+                              {formatNumber(p.total_deduction)}
+                            </td>
+                            <td className="px-3 py-2 text-right font-bold text-accent">
+                              {formatNumber(p.net_salary)}
+                            </td>
+                            <td className="px-3 py-2">
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                  p.status === "Final"
+                                    ? "bg-green-100 text-green-800"
+                                    : "bg-yellow-100 text-yellow-800"
+                                }`}
+                              >
+                                {p.status}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void loadDetail(p.employee_id, period)
+                                }
+                                className="rounded border border-border px-2 py-1 text-[11px] font-medium hover:bg-muted"
+                              >
+                                Edit
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                    {payrollList.length > 0 && (
+                      <tfoot className="bg-muted/30 font-semibold">
+                        <tr>
+                          <td className="px-3 py-2">GRAND TOTAL</td>
+                          <td className="px-3 py-2 text-right">
+                            {formatNumber(grandTotal.base)}
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            {formatNumber(grandTotal.allowance)}
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            {formatNumber(grandTotal.gross)}
+                          </td>
+                          <td className="px-3 py-2 text-right text-orange-600">
+                            {formatNumber(grandTotal.deduction)}
+                          </td>
+                          <td className="px-3 py-2 text-right text-accent">
+                            {formatNumber(grandTotal.net)}
+                          </td>
+                          <td colSpan={2} />
+                        </tr>
+                      </tfoot>
+                    )}
+                  </table>
+                </div>
+
+                {/* Input awal per karyawan */}
+                <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
+                  <h3 className="text-sm font-bold text-foreground">
+                    Input Payroll Karyawan
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Pilih karyawan untuk mengisi rincian gaji (HRGA), lalu
+                    lembur & potongan dihitung otomatis.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {employees.map((emp) => (
+                      <button
+                        key={emp.id}
+                        type="button"
+                        onClick={() => void loadDetail(emp.id, period)}
+                        className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                      >
+                        {emp.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Detail Form */}
+                {selectedEmployeeId != null && (
+                  <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold text-foreground">
+                          Rincian Payroll —{" "}
+                          {detailEmployee?.name ?? `#${selectedEmployeeId}`}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          {detailEmployee?.position} •{" "}
+                          {detailEmployee?.division} • Periode {period}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded px-2 py-0.5 text-xs font-medium ${
+                          detailForm.status === "Final"
+                            ? "bg-green-100 text-green-800"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
+                        {detailForm.status}
+                      </span>
+                    </div>
+
+                    {detailLoading && (
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Memuat rincian...
+                      </p>
+                    )}
+
+                    {!detailLoading && detailAuto && (
+                      <>
+                        <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                          {/* Kelompok 1 */}
+                          <div className="space-y-3 rounded-lg border border-border p-4">
+                            <h4 className="text-xs font-bold uppercase tracking-wide text-accent">
+                              1. Struktur Gaji
+                            </h4>
+                            <div>
+                              <label className="block text-xs text-muted-foreground">
+                                Gaji Pokok (Manual)
+                              </label>
+                              <input
+                                type="number"
+                                value={detailForm.base_salary}
+                                onChange={(e) =>
+                                  setDetailForm({
+                                    ...detailForm,
+                                    base_salary: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 min-h-[40px] w-full rounded-sm border border-border bg-muted px-3 py-1.5 text-sm"
+                              />
+                              <p className="mt-1 text-[11px] text-muted-foreground">
+                                {formatRp(detailForm.base_salary)}
+                              </p>
+                            </div>
+                            <div>
+                              <label className="block text-xs text-muted-foreground">
+                                Tunjangan Tetap (Manual)
+                              </label>
+                              <input
+                                type="number"
+                                value={detailForm.fixed_allowance}
+                                onChange={(e) =>
+                                  setDetailForm({
+                                    ...detailForm,
+                                    fixed_allowance: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 min-h-[40px] w-full rounded-sm border border-border bg-muted px-3 py-1.5 text-sm"
+                              />
+                              <p className="mt-1 text-[11px] text-muted-foreground">
+                                {formatRp(detailForm.fixed_allowance)}
+                              </p>
+                            </div>
+                            <div>
+                              <label className="block text-xs text-muted-foreground">
+                                Tunjangan Tidak Tetap (Manual)
+                              </label>
+                              <input
+                                type="number"
+                                value={detailForm.variable_allowance}
+                                onChange={(e) =>
+                                  setDetailForm({
+                                    ...detailForm,
+                                    variable_allowance: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 min-h-[40px] w-full rounded-sm border border-border bg-muted px-3 py-1.5 text-sm"
+                              />
+                              <p className="mt-1 text-[11px] text-muted-foreground">
+                                {formatRp(detailForm.variable_allowance)}
+                              </p>
+                            </div>
+                            <div className="rounded bg-muted/40 p-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium">
+                                  Lembur (Otomatis ⚙)
+                                </span>
+                                <span className="text-sm font-bold text-accent">
+                                  {formatRp(detailAuto.overtime_pay)}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[11px] text-muted-foreground">
+                                {detailAuto.overtime_hours} jam lembur dari
+                                absensi • tarif (Gaji Pokok / 173) × 1,5
+                              </p>
+                            </div>
+                          </div>
+
+                           {/* Kelompok 2 */}
+                          <div className="space-y-3 rounded-lg border border-border p-4">
+                            <h4 className="text-xs font-bold uppercase tracking-wide text-orange-600">
+                              2. Potongan (Otomatis ⚙)
+                            </h4>
+                            <div className="flex items-center justify-between text-sm">
+                              <span>BPJS Kesehatan (1%)</span>
+                              <span className="font-semibold">
+                                {formatRp(detailAuto.bpjs_health)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <span>BPJS Ketenagakerjaan (2%)</span>
+                              <span className="font-semibold">
+                                {formatRp(detailAuto.bpjs_employment)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <span>PPh 21</span>
+                              <span className="font-semibold">
+                                {formatRp(detailAuto.pph21)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <span>
+                                Potongan Terlambat ({detailAuto.late_count}x)
+                              </span>
+                              <span className="font-semibold">
+                                {formatRp(detailAuto.late_deduction)}
+                              </span>
+                            </div>
+                            <div className="border-t border-border pt-2 text-sm font-bold">
+                              <div className="flex items-center justify-between">
+                                <span>Total Potongan</span>
+                                <span className="text-orange-600">
+                                  {formatRp(detailAuto.total_deduction)}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Kelompok 3 */}
+                        <div className="mt-4 rounded-lg border border-border bg-muted/20 p-4">
+                          <h4 className="text-xs font-bold uppercase tracking-wide text-foreground">
+                            3. Total
+                          </h4>
+                          <div className="mt-2 space-y-1.5 text-sm">
+                            <div className="flex items-center justify-between">
+                              <span>Total Pendapatan (Gross)</span>
+                              <span className="font-semibold">
+                                {formatRp(detailGross)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>Total Potongan</span>
+                              <span className="font-semibold text-orange-600">
+                                {formatRp(detailDeduction)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between border-t border-border pt-2 text-base font-bold">
+                              <span>TAKE HOME PAY (Netto)</span>
+                              <span className="text-accent">
+                                {formatRp(detailNet)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void recalcDetail()}
+                            className="min-h-[40px] rounded-sm border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                          >
+                            Hitung Otomatis ⚙
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void saveDetail()}
+                            className="min-h-[40px] rounded-sm bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent/85"
+                          >
+                            Simpan
+                          </button>
+                          {detailForm.status === "Draft" ? (
+                            <button
+                              type="button"
+                              onClick={() => void finalizeDetail()}
+                              className="min-h-[40px] rounded-sm bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              Finalkan
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void draftDetail()}
+                              className="min-h-[40px] rounded-sm border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted"
+                            >
+                              Buka Draft
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setShowSlip((v) => !v)}
+                            className="min-h-[40px] rounded-sm border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted"
+                          >
+                            {showSlip ? "Tutup Slip" : "Lihat Slip"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => window.print()}
+                            className="min-h-[40px] rounded-sm border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted"
+                          >
+                            Cetak Slip
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Slip Gaji */}
+                {selectedEmployeeId != null && detailAuto && showSlip && (
+                  <div className="rounded-xl border-2 border-accent/40 bg-white p-6 shadow-sm">
+                    <div className="text-center">
+                      <h3 className="text-lg font-bold tracking-wide text-foreground">
+                        SLIP GAJI — WIDYARA DIGITAL
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        Periode {period}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Nama</span>
+                        <div className="font-semibold">
+                          {detailEmployee?.name}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Jabatan</span>
+                        <div className="font-semibold">
+                          {detailEmployee?.position}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Divisi</span>
+                        <div className="font-semibold">
+                          {detailEmployee?.division}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Status</span>
+                        <div className="font-semibold">
+                          {detailEmployee?.employment_status}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <h4 className="border-b border-border pb-1 text-xs font-bold uppercase text-accent">
+                          Pendapatan
+                        </h4>
+                        <div className="mt-2 space-y-1 text-xs">
+                          <div className="flex justify-between">
+                            <span>Gaji Pokok</span>
+                            <span>{formatNumber(detailForm.base_salary)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Tunjangan Tetap</span>
+                            <span>
+                              {formatNumber(detailForm.fixed_allowance)}
                             </span>
                           </div>
-                        );
-                      })}
+                          <div className="flex justify-between">
+                            <span>Tunjangan Tidak Tetap</span>
+                            <span>
+                              {formatNumber(detailForm.variable_allowance)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>
+                              Lembur ({detailAuto.overtime_hours} jam)
+                            </span>
+                            <span>{formatNumber(detailAuto.overtime_pay)}</span>
+                          </div>
+                          <div className="flex justify-between border-t border-border pt-1 font-bold">
+                            <span>Total Pendapatan</span>
+                            <span>{formatNumber(detailGross)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="border-b border-border pb-1 text-xs font-bold uppercase text-orange-600">
+                          Potongan
+                        </h4>
+                        <div className="mt-2 space-y-1 text-xs">
+                          <div className="flex justify-between">
+                            <span>BPJS Kesehatan</span>
+                            <span>{formatNumber(detailAuto.bpjs_health)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>BPJS Ketenagakerjaan</span>
+                            <span>
+                              {formatNumber(detailAuto.bpjs_employment)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>PPh 21</span>
+                            <span>{formatNumber(detailAuto.pph21)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Potongan Terlambat</span>
+                            <span>
+                              {formatNumber(detailAuto.late_deduction)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between border-t border-border pt-1 font-bold">
+                            <span>Total Potongan</span>
+                            <span>{formatNumber(detailDeduction)}</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
+
+                    <div className="mt-5 flex items-center justify-between rounded-lg bg-accent/10 px-4 py-3">
+                      <span className="text-sm font-bold uppercase">
+                        Take Home Pay
+                      </span>
+                      <span className="text-xl font-bold text-accent">
+                        {formatRp(detailNet)}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </main>

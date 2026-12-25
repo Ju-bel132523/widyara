@@ -127,6 +127,17 @@ export default function App() {
     return () => observer.disconnect();
   }, [route, demoSlug, pageTransitionKey]);
 
+    useEffect(() => {
+    const onPop = () => {
+      const r = getInitialRoute();
+      setRoute(r.route);
+      setDemoSlug(r.demoSlug);
+      setPageTransitionKey((k) => k + 1);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const navigate = (nextRoute: PageRoute, slug: DemoSlug | null = null) => {
     setRoute(nextRoute);
     setDemoSlug(slug);

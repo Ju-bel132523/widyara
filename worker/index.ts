@@ -347,7 +347,7 @@ export default {
         return serveDemoPage(request, env, url, meta);
       }
 
-      const validPages = ["/", "/layanan", "/demo", "/kontak", "/privacy", "/cara-kerja", "/studi-kasus"];
+            const validPages = ["/", "/layanan", "/services", "/demo", "/kontak", "/contact", "/privacy", "/cara-kerja", "/studi-kasus"];
       const isDemoPage = path.startsWith("/demo/");
       const isStaticFile = /\.(js|css|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|json|txt|xml|map)$/i.test(path);
 
@@ -358,6 +358,10 @@ export default {
           headers: { "Content-Type": "text/html; charset=utf-8" },
         });
       }
+
+            if (!isStaticFile) {
+        return env.ASSETS.fetch(new Request(new URL("/", url), request));
+       }
     }
 
     return env.ASSETS.fetch(request);

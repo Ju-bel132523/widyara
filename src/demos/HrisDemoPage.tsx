@@ -28,14 +28,14 @@ const hadir: [string, string] = ["Kehadiran", "Attendance"];
 const lain: [string, string] = ["Lainnya", "More"];
 
 const MODS: Mod[] = [
-  { id: "karyawan", group: master, name: ["Data karyawan", "Employees"], fields: [nama("Nama lengkap", "Full name"), ["dept", "Departemen", "Department", "dept"], ["jabatan", "Jabatan", "Position"], ["tipe", "Status kerja", "Type", "select", ["Tetap", "Kontrak", "Magang"]], ["gaji", "Gaji pokok", "Base salary", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["sistem", "Sistem upah", "Pay system", "select", ["Lembur", "Tanpa lembur (jabatan tertentu)"]], ["gol", "Golongan upah", "Pay grade", "gol"]] },
+  { id: "karyawan", group: master, name: ["Data karyawan", "Employees"], fields: [nama("Nama lengkap", "Full name"), ["dept", "Departemen", "Department", "dept"], ["jabatan", "Jabatan", "Position"], ["tipe", "Status kerja", "Type", "select", ["Tetap", "Kontrak", "Magang"]], ["gaji", "Gaji pokok", "Base salary", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["sistem", "Sistem upah", "Pay system", "select", ["Lembur", "Tanpa lembur (jabatan tertentu)"]], ["gol", "Golongan upah", "Pay grade", "gol"], ["ptkp", "Status PTKP", "Tax status", "select", ["TK/0", "TK/1", "TK/2", "TK/3", "K/0", "K/1", "K/2", "K/3"]]] },
   { id: "dept", group: master, name: ["Departemen", "Departments"], fields: [nama("Nama departemen", "Department name"), ket] },
   { id: "daftar", group: master, name: ["Pendaftaran karyawan", "Applicants"], fields: [nama("Nama pelamar", "Applicant"), ["posisi", "Posisi dilamar", "Applied for"], tgl, status] },
   { id: "shift", group: setting, name: ["Jadwal shift", "Shifts"], fields: [emp, ["masuk", "Jam masuk", "Start", "time"], ["pulang", "Jam pulang", "End", "time"]] },
   { id: "cuti", group: cuti, name: ["Pengajuan cuti", "Leave requests"], fields: [emp, tgl, ["sampai", "Sampai", "Until", "date"], ket, status] },
   { id: "izin", group: cuti, name: ["Izin & sakit", "Permits & sick"], fields: [emp, tgl, ["jenis", "Jenis", "Kind", "select", ["Izin", "Sakit"]], ket, status] },
   { id: "libur", group: cuti, name: ["Hari libur", "Holidays"], fields: [nama("Nama libur", "Holiday"), tgl] },
-  { id: "payroll", group: pay, name: ["Slip gaji", "Payslips"], fields: [emp, ["periode", "Periode", "Period", "month"], ["gol", "Golongan upah", "Pay grade", "gol"], ["pokok", "Gaji pokok", "Base salary", "number"], ["jabatanT", "Tunjangan jabatan", "Position allowance", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["transport", "Tunjangan transport", "Transport", "number"], ["makan", "Uang makan", "Meals", "number"], ["jam", "Jam lembur", "Overtime hours", "hours"], ["lemburRp", "Upah lembur", "Overtime pay", "number"], ["bonus", "Bonus / insentif", "Bonus", "number"], ["tunjangan", "Tunjangan lain", "Other allowance", "number"], ["bpjsKes", "Potongan BPJS Kesehatan", "BPJS Health", "number"], ["bpjsTk", "Potongan BPJS Ketenagakerjaan", "BPJS Employment", "number"], ["pph", "Potongan PPh 21", "Income tax", "number"], ["potongan", "Potongan lain", "Other deductions", "number"]] },
+  { id: "payroll", group: pay, name: ["Slip gaji", "Payslips"], fields: [emp, ["periode", "Periode", "Period", "month"], ["gol", "Golongan upah", "Pay grade", "gol"], ["pokok", "Gaji pokok", "Base salary", "number"], ["jabatanT", "Tunjangan jabatan", "Position allowance", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["transport", "Tunjangan transport", "Transport", "number"], ["makan", "Uang makan", "Meals", "number"], ["jam", "Jam lembur", "Overtime hours", "hours"], ["lemburRp", "Upah lembur", "Overtime pay", "number"], ["bonus", "Bonus / insentif", "Bonus", "number"], ["tunjangan", "Tunjangan lain", "Other allowance", "number"], ["potongan", "Potongan lain (kasbon dll)", "Other deductions (loans etc.)", "number"]] },
   { id: "skala", group: pay, name: ["Skala upah", "Pay scale"], fields: [nama("Golongan", "Grade"), ["jabatan", "Jabatan", "Position"], ["min", "Upah minimum", "Minimum", "number"], ["mid", "Upah tengah", "Midpoint", "number"], ["max", "Upah maksimum", "Maximum", "number"]] },
   { id: "absen", group: hadir, name: ["Absensi", "Attendance log"], fields: [emp, tgl, ["datang", "Jam datang", "Clock in", "time"], ["keluar", "Jam keluar", "Clock out", "time"], ["lembur", "Koreksi jam lembur (kosong = otomatis)", "Overtime override (blank = auto)", "hours"]] },
   { id: "wfh", group: hadir, name: ["WFH / luar kantor", "Remote work"], fields: [emp, tgl, ["lokasi", "Lokasi", "Location"], status] },
@@ -48,6 +48,63 @@ const MODS: Mod[] = [
 const INCOME = ["pokok", "jabatanT", "tetap", "transport", "makan", "lemburRp", "bonus", "tunjangan"];
 const CUTS = ["bpjsKes", "bpjsTk", "pph", "potongan"];
 const total = (r: Row, keys: string[]) => keys.reduce((n, k) => n + (Number(r[k]) || 0), 0);
+// TER bulanan PP 58/2023: batas atas (ribuan) dan tarif (%)
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, n) => a + n);
+const TER = {
+  A: [[5400,5650,5950,6300,6750,7500,8550,9650,10050,10350,10700,11050,11600,12500,13750,15100,16950,19750,24150,26450,28000,30050,32400,35400,39100,43850,47800,51400,56300,62200,68600,77500,89000,103000,125000,157000,206000,337000,454000,550000,695000,910000,1400000], [0,0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,...range(5,34)]],
+  B: [[6200,6500,6850,7300,9200,10750,11250,11600,12600,13600,14950,16400,18450,21850,26000,27700,29350,31450,33950,37100,41100,45800,49500,53800,58500,64000,71000,80000,93000,109000,129000,163000,211000,374000,459000,555000,704000,957000,1405000], [0,0.25,0.5,0.75,1,1.5,2,2.5,3,...range(4,34)]],
+  C: [[6600,6950,7350,7800,8850,9800,10950,11200,12050,12950,14150,15550,17050,19500,22700,26600,28100,30100,32600,35400,38900,43000,47400,51200,55800,60400,66700,74500,83200,95600,110000,134000,169000,221000,390000,463000,561000,709000,965000,1419000], [0,0.25,0.5,0.75,1,1.25,1.5,1.75,2,...range(3,34)]],
+};
+const wage = (r: Row) => total(r, ["pokok", "jabatanT", "tetap"]);
+const jht = (r: Row) => Math.round(wage(r) * 0.02);
+const jp = (r: Row) => Math.round(Math.min(wage(r), r.periode < "2026-03" ? 10547400 : 11086300) * 0.01);
+// Bruto pajak: pendapatan + premi JKK 0,24%, JKM 0,3%, BPJS Kesehatan 4% dari perusahaan
+const gross = (r: Row) => total(r, INCOME) + Math.round(wage(r) * 0.0054 + Math.min(wage(r), 12000000) * 0.04);
+const ter = (r: Row, ptkp: string) => {
+  const [limits, rates] = TER[ptkp === "K/3" ? "C" : ["TK/2", "TK/3", "K/1", "K/2"].includes(ptkp) ? "B" : "A"];
+  const n = limits.findIndex((x) => gross(r) <= x * 1000);
+  return Math.round((gross(r) * rates[n < 0 ? limits.length : n]) / 100);
+};
+// Desember: hitung setahun dengan tarif Pasal 17, dikurangi yang sudah dipotong
+const yearEnd = (slips: Row[], ptkp: string) => {
+  const sum = (f: (r: Row) => number) => slips.reduce((n, r) => n + f(r), 0);
+  const bruto = sum(gross);
+  const [kawin, anak] = ptkp.split("/");
+  const free = 54000000 + (kawin === "K" ? 4500000 : 0) + Number(anak) * 4500000;
+  const net = bruto - Math.min(bruto * 0.05, 500000 * slips.length) - sum((r) => jht(r) + jp(r));
+  const pkp = Math.floor(Math.max(0, net - free) / 1000) * 1000;
+  let tax = 0;
+  let low = 0;
+  for (const [high, rate] of [[60e6, 0.05], [250e6, 0.15], [500e6, 0.25], [5e9, 0.3], [Infinity, 0.35]]) {
+    tax += Math.max(0, Math.min(pkp, high) - low) * rate;
+    low = high;
+  }
+  return Math.round(tax - sum((r) => (r.periode.endsWith("-12") ? 0 : ter(r, ptkp))));
+};
+
+// PDF satu halaman tanpa library tambahan
+function makePdf(lines: string[]) {
+  const esc = (t: string) => t.replace(/[^\x20-\x7e]/g, "?").replace(/[\\()]/g, "\\$&");
+  const text = `BT /F1 11 Tf 16 TL 50 790 Td ${lines.map((l) => `(${esc(l)}) Tj T*`).join(" ")} ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+  ];
+  let out = "%PDF-1.4\n";
+  const at = objects.map((o, n) => {
+    const pos = out.length;
+    out += `${n + 1} 0 obj\n${o}\nendobj\n`;
+    return pos;
+  });
+  const xref = out.length;
+  out += `xref\n0 6\n0000000000 65535 f \n${at.map((x) => `${String(x).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([out], { type: "application/pdf" });
+}
+
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const today = () => new Date().toLocaleDateString("en-CA");
 const mins = (t = "") => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -120,6 +177,54 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     rows("absen")
       .filter((a) => a.nama === p.nama && a.tanggal.startsWith(p.periode))
       .reduce((t, a) => ({ h: t.h + overtime(a).h, pay: t.pay + overtime(a).pay }), { h: 0, pay: 0 });
+
+  // Lengkapi slip dengan potongan otomatis
+  const slip = (r: Row): Row => {
+    const ptkp = rows("karyawan").find((k) => k.nama === r.nama)?.ptkp || "TK/0";
+    const year = rows("payroll").filter(
+      (x) => x.id !== r.id && x.nama === r.nama && x.periode.slice(0, 4) === r.periode?.slice(0, 4) && x.periode < r.periode);
+    return {
+      ...r,
+      bpjsKes: String(Math.round(Math.min(wage(r), 12000000) * 0.01)),
+      bpjsTk: String(jht(r) + jp(r)),
+      pph: String(r.periode?.endsWith("-12") ? yearEnd([...year, r], ptkp) : ter(r, ptkp)),
+    };
+  };
+
+  const sendSlip = async (r: Row, mode: "print" | "save" | "share") => {
+    const v = slip(r);
+    const line = (label: string, n: string | number) => label.padEnd(36) + rp(Number(n) || 0).padStart(18);
+    const items = (keys: string[]) => keys.filter((k) => Number(v[k])).map((k) => {
+      const f = MODS.find((m) => m.id === "payroll")!.fields.find((x) => x[0] === k);
+      const auto: Row = { bpjsKes: "BPJS Kesehatan", bpjsTk: "BPJS Ketenagakerjaan", pph: "PPh 21" };
+      return line(auto[k] || (f?.[i + 1] as string), v[k]);
+    });
+    const blob = makePdf([
+      "HRIS Widyara", L("SLIP GAJI (SIMULASI)", "PAYSLIP (SIMULATION)"), "",
+      `${L("Nama", "Name")}    : ${v.nama}`, `${L("Periode", "Period")} : ${v.periode}`, "",
+      L("PENDAPATAN", "EARNINGS"), ...items(INCOME), line("Total", total(v, INCOME)), "",
+      L("POTONGAN", "DEDUCTIONS"), ...items(CUTS), line("Total", total(v, CUTS)), "",
+      line(L("GAJI BERSIH", "NET PAY"), total(v, INCOME) - total(v, CUTS)),
+    ]);
+    const file = `SlipGaji_${v.periode}_${v.nama.replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+    if (mode === "share") {
+      const pdf = new File([blob], file, { type: "application/pdf" });
+      if (navigator.canShare?.({ files: [pdf] })) {
+        await navigator.share({ files: [pdf], title: file }).catch(() => {});
+        return;
+      }
+      alert(L("Perangkat ini tidak bisa kirim langsung. PDF diunduh, lampirkan manual.", "Direct sharing is not supported. Attach the downloaded PDF."));
+    }
+    const url = URL.createObjectURL(blob);
+    if (mode === "print") window.open(url, "_blank");
+    else {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file;
+      a.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
 
   const present = rows("absen").filter((r) => r.tanggal === today());
   const pending = ["cuti", "izin", "wfh", "daftar"].reduce(
@@ -257,8 +362,13 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
           return out ? <span className="text-destructive">{show(r, f)} ({L("di luar skala", "outside scale")})</span> : show(r, f);
         }),
         ...(ot ? [`${ot.h}${ot.off ? L(" (hari libur)", " (day off)") : ot.h > 4 ? L(" (lewat batas 4 jam)", " (over 4h limit)") : ""}`, rp(ot.pay)] : []),
-        ...(extra ? [rp(total(r, INCOME)), rp(Number(r.lemburRp) || 0), rp(total(r, CUTS)), rp(total(r, INCOME) - total(r, CUTS))] : []),
+        ...(extra ? [rp(total(r, INCOME)), rp(Number(r.lemburRp) || 0), rp(total(slip(r), CUTS)), rp(total(r, INCOME) - total(slip(r), CUTS))] : []),
         <span className="flex gap-3">
+          {extra && (["print", "save", "share"] as const).map((mode, n) => (
+            <button key={mode} className="text-accent underline" onClick={() => void sendSlip(r, mode)}>
+              {[L("Cetak", "Print"), L("Unduh PDF", "Download PDF"), L("Kirim", "Send")][n]}
+            </button>
+          ))}
           <button className="text-accent" onClick={() => setForm(r)}>{L("Ubah", "Edit")}</button>
           <button className="text-destructive" onClick={() => remove(r.id)}>{L("Hapus", "Delete")}</button>
         </span>,
@@ -310,11 +420,17 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
                 </label>
               );
             })}
-            {m.id === "payroll" && (
-              <p className="font-bold sm:col-span-2">
-                {L("Gaji bersih", "Net pay")}: {rp(total(form, INCOME) - total(form, CUTS))}
-              </p>
-            )}
+            {m.id === "payroll" && form.periode && (() => {
+              const v = slip(form);
+              return (
+                <div className="text-sm sm:col-span-2">
+                  <p>BPJS Kesehatan: {rp(Number(v.bpjsKes))}</p>
+                  <p>BPJS Ketenagakerjaan: {rp(Number(v.bpjsTk))}</p>
+                  <p>PPh 21{v.periode.endsWith("-12") ? L(" (hitung ulang setahun)", " (annual true-up)") : ""}: {rp(Number(v.pph))}</p>
+                  <p className="mt-1 text-base font-bold">{L("Gaji bersih", "Net pay")}: {rp(total(v, INCOME) - total(v, CUTS))}</p>
+                </div>
+              );
+            })()}
             <div className="flex gap-2 sm:col-span-2">
               <button className="bg-accent px-4 py-2 text-sm text-white">{L("Simpan", "Save")}</button>
               <button type="button" onClick={() => setForm(null)} className="border border-border bg-white px-4 py-2 text-sm">{L("Batal", "Cancel")}</button>

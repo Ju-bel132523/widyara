@@ -24,7 +24,7 @@ Layanan Widyara beserta halaman demonya:
 - AI Chatbot Customer Service (/demo/chatbot-cs): asisten chat otomatis yang menjawab pertanyaan umum, jadwal layanan, dan panduan pelanggan selama 24 jam. Bisa menjawab dalam bahasa Indonesia dan Inggris, serta dialihkan ke admin lewat WhatsApp.
 - AI Chatbot Pencari Leads (/demo/chatbot-leads): alur percakapan terarah yang menanyakan kebutuhan calon klien, menyimpan kontak prospek, dan merekomendasikan layanan yang cocok.
 - Sistem Manajemen Klinik (/demo/klinik): mengelola antrean pasien per poli (umum, gigi, anak) dan mengubah status pasien dari menunggu, diperiksa, sampai selesai.
-- HRIS (/demo/hris): direktori karyawan dan status tim (hadir, WFH, cuti), simulasi absensi dan pengajuan cuti, serta ringkasan per divisi.
+- HRIS (/demo/hris): data karyawan, departemen, pendaftaran karyawan, jadwal shift, absensi dengan hitungan lembur otomatis, cuti, izin dan sakit, hari libur, WFH, skala upah, slip gaji yang bisa dicetak, diunduh, atau dikirim sebagai PDF, potongan BPJS dan PPh 21 otomatis (simulasi), pengumuman, training, peraturan perusahaan, dan data pengunjung.
 - Mini ERP Operasional (/demo/erp): tiga bagian. Gudang dan Sparepart (stok dan pembelian barang atau PO), Perawatan Aset (rekap jam kerja alat atau hour meter dan jadwal servis), Keuangan dan HR (permintaan kas, piutang dan hutang, absensi). Disesuaikan dengan alur kerja usaha klien.
 
 Kontak: email support@widyara.my.id, atau formulir di halaman Kontak.

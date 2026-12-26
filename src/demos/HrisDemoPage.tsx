@@ -35,7 +35,7 @@ const MODS: Mod[] = [
   { id: "cuti", group: cuti, name: ["Pengajuan cuti", "Leave requests"], fields: [emp, tgl, ["sampai", "Sampai", "Until", "date"], ket, status] },
   { id: "izin", group: cuti, name: ["Izin & sakit", "Permits & sick"], fields: [emp, tgl, ["jenis", "Jenis", "Kind", "select", ["Izin", "Sakit"]], ket, status] },
   { id: "libur", group: cuti, name: ["Hari libur", "Holidays"], fields: [nama("Nama libur", "Holiday"), tgl] },
-  { id: "payroll", group: pay, name: ["Slip gaji", "Payslips"], fields: [emp, ["periode", "Periode", "Period", "month"], ["tunjangan", "Tunjangan", "Allowance", "number"], ["potongan", "Potongan", "Deduction", "number"]] },
+  { id: "payroll", group: pay, name: ["Slip gaji", "Payslips"], fields: [emp, ["periode", "Periode", "Period", "month"], ["gol", "Golongan upah", "Pay grade", "gol"], ["pokok", "Gaji pokok", "Base salary", "number"], ["jabatanT", "Tunjangan jabatan", "Position allowance", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["transport", "Tunjangan transport", "Transport", "number"], ["makan", "Uang makan", "Meals", "number"], ["jam", "Jam lembur", "Overtime hours", "hours"], ["lemburRp", "Upah lembur", "Overtime pay", "number"], ["bonus", "Bonus / insentif", "Bonus", "number"], ["tunjangan", "Tunjangan lain", "Other allowance", "number"], ["bpjsKes", "Potongan BPJS Kesehatan", "BPJS Health", "number"], ["bpjsTk", "Potongan BPJS Ketenagakerjaan", "BPJS Employment", "number"], ["pph", "Potongan PPh 21", "Income tax", "number"], ["potongan", "Potongan lain", "Other deductions", "number"]] },
   { id: "skala", group: pay, name: ["Skala upah", "Pay scale"], fields: [nama("Golongan", "Grade"), ["jabatan", "Jabatan", "Position"], ["min", "Upah minimum", "Minimum", "number"], ["mid", "Upah tengah", "Midpoint", "number"], ["max", "Upah maksimum", "Maximum", "number"]] },
   { id: "absen", group: hadir, name: ["Absensi", "Attendance log"], fields: [emp, tgl, ["datang", "Jam datang", "Clock in", "time"], ["keluar", "Jam keluar", "Clock out", "time"], ["lembur", "Koreksi jam lembur (kosong = otomatis)", "Overtime override (blank = auto)", "hours"]] },
   { id: "wfh", group: hadir, name: ["WFH / luar kantor", "Remote work"], fields: [emp, tgl, ["lokasi", "Lokasi", "Location"], status] },
@@ -45,6 +45,9 @@ const MODS: Mod[] = [
   { id: "tamu", group: lain, name: ["Pengunjung", "Visitors"], fields: [nama("Nama tamu", "Visitor"), tgl, ["tujuan", "Keperluan", "Purpose"]] },
 ];
 
+const INCOME = ["pokok", "jabatanT", "tetap", "transport", "makan", "lemburRp", "bonus", "tunjangan"];
+const CUTS = ["bpjsKes", "bpjsTk", "pph", "potongan"];
+const total = (r: Row, keys: string[]) => keys.reduce((n, k) => n + (Number(r[k]) || 0), 0);
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const today = () => new Date().toLocaleDateString("en-CA");
 const mins = (t = "") => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -100,7 +103,7 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
       if (a.lembur) h = Number(a.lembur);
       else if (a.keluar && a.datang) {
         const out = mins(a.keluar) + (mins(a.keluar) < mins(a.datang) ? 1440 : 0);
-        const end = mins(rows("shift").find((x) => x.nama === a.nama)?.pulang || "17:30");
+        const end = mins(rows("shift").find((x) => x.nama === a.nama)?.pulang || "17:00");
         let m = out - (off ? mins(a.datang) : end);
         if (off && m > 300) m -= 60; // istirahat 1 jam
         h = Math.max(0, Math.floor(m / 30) / 2);
@@ -112,6 +115,11 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     const base = (Number(k?.gaji) || 0) + (Number(k?.tetap) || 0);
     return { h, off, pay: Math.round((base / 173) * mult) };
   };
+
+  const fromLog = (p: Row) =>
+    rows("absen")
+      .filter((a) => a.nama === p.nama && a.tanggal.startsWith(p.periode))
+      .reduce((t, a) => ({ h: t.h + overtime(a).h, pay: t.pay + overtime(a).pay }), { h: 0, pay: 0 });
 
   const present = rows("absen").filter((r) => r.tanggal === today());
   const pending = ["cuti", "izin", "wfh", "daftar"].reduce(
@@ -196,13 +204,13 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     ] as const;
     const tabs = [L("Kehadiran", "Present"), L("Belum hadir", "Absent"), L("Cuti & libur", "Leave & holidays"), L("Izin & sakit", "Permits & sick")];
     const head = [
-      [L("Nama", "Name"), L("Jam datang", "Clock in"), L("Jam keluar", "Clock out"), L("Terlambat", "Late")],
+      [L("Nama", "Name"), L("Jam datang", "Clock in"), L("Jam keluar", "Clock out"), L("Lembur", "Overtime"), L("Terlambat", "Late")],
       [L("Nama", "Name"), L("Departemen", "Department")],
       [L("Nama", "Name"), L("Tanggal", "Date"), "Status"],
       [L("Nama", "Name"), L("Jenis", "Kind"), "Status"],
     ];
     const body = [
-      present.map((r) => [r.nama, r.datang || "-", r.keluar || "-", `${late(r)} ${L("menit", "min")}`]),
+      present.map((r) => [r.nama, r.datang || "-", r.keluar || "-", `${overtime(r).h} ${L("jam", "h")}`, `${late(r)} ${L("menit", "min")}`]),
       rows("karyawan").filter((k) => !present.some((p) => p.nama === k.nama)).map((k) => [k.nama, k.dept || "-"]),
       [...rows("cuti").map((r) => [r.nama, r.tanggal, r.status]), ...rows("libur").map((r) => [r.nama, r.tanggal, L("Libur", "Holiday")])],
       rows("izin").map((r) => [r.nama, r.jenis, r.status]),
@@ -233,20 +241,15 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
   const moduleView = (m: Mod) => {
     const extra = m.id === "payroll";
     const att = m.id === "absen";
-    const cols = m.fields.filter((f) => f[3] !== "hours");
+    const cols = extra ? m.fields.slice(0, 3) : m.fields.filter((f) => f[3] !== "hours");
     const head = [
       ...cols.map((f) => f[i + 1] as string),
       ...(att ? [L("Jam lembur", "Overtime hours"), L("Upah lembur", "Overtime pay")] : []),
-      ...(extra ? [L("Upah lembur", "Overtime pay"), L("Gaji bersih", "Net pay")] : []),
+      ...(extra ? [L("Pendapatan", "Earnings"), L("Upah lembur", "Overtime pay"), L("Potongan", "Deductions"), L("Gaji bersih", "Net pay")] : []),
       L("Aksi", "Actions"),
     ];
     const body = rows(m.id).map((r) => {
-      const k = rows("karyawan").find((x) => x.nama === r.nama);
-      const base = (Number(k?.gaji) || 0) + (Number(k?.tetap) || 0);
       const ot = att ? overtime(r) : null;
-      const otMonth = extra && r.periode
-        ? rows("absen").filter((a) => a.nama === r.nama && a.tanggal.startsWith(r.periode)).reduce((n, a) => n + overtime(a).pay, 0)
-        : 0;
       return [
         ...cols.map((f) => {
           const g = rows("skala").find((x) => x.nama === r.gol);
@@ -254,7 +257,7 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
           return out ? <span className="text-destructive">{show(r, f)} ({L("di luar skala", "outside scale")})</span> : show(r, f);
         }),
         ...(ot ? [`${ot.h}${ot.off ? L(" (hari libur)", " (day off)") : ot.h > 4 ? L(" (lewat batas 4 jam)", " (over 4h limit)") : ""}`, rp(ot.pay)] : []),
-        ...(extra ? [rp(otMonth), rp(base + otMonth + Number(r.tunjangan || 0) - Number(r.potongan || 0))] : []),
+        ...(extra ? [rp(total(r, INCOME)), rp(Number(r.lemburRp) || 0), rp(total(r, CUTS)), rp(total(r, INCOME) - total(r, CUTS))] : []),
         <span className="flex gap-3">
           <button className="text-accent" onClick={() => setForm(r)}>{L("Ubah", "Edit")}</button>
           <button className="text-destructive" onClick={() => remove(r.id)}>{L("Hapus", "Delete")}</button>
@@ -290,10 +293,28 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
                   ) : (
                     <input {...props} type={type === "hours" ? "number" : type || "text"} step={type === "hours" ? 0.5 : undefined} min={type === "number" || type === "hours" ? 0 : undefined} />
                   )}
+                  {m.id === "absen" && key === "keluar" && form.nama && form.datang && form.keluar && (
+                    <span className="mt-1 block text-accent">
+                      {L("Lembur", "Overtime")}: {overtime(form).h} {L("jam", "h")}, {rp(overtime(form).pay)}
+                    </span>
+                  )}
+                  {m.id === "payroll" && key === "jam" && form.nama && form.periode && (
+                    <span className="mt-1 block font-normal text-muted-foreground">
+                      {L("Dari absensi", "From attendance")}: {fromLog(form).h} {L("jam", "h")}, {rp(fromLog(form).pay)}{" "}
+                      <button type="button" className="text-accent underline" onClick={() => setForm({ ...form, jam: String(fromLog(form).h), lemburRp: String(fromLog(form).pay) })}>
+                        {L("Pakai angka ini", "Use these")}
+                      </button>
+                    </span>
+                  )}
                   {type === "emp" && !list?.length && <span className="text-destructive">{L("Isi Data karyawan dulu.", "Add an employee first.")}</span>}
                 </label>
               );
             })}
+            {m.id === "payroll" && (
+              <p className="font-bold sm:col-span-2">
+                {L("Gaji bersih", "Net pay")}: {rp(total(form, INCOME) - total(form, CUTS))}
+              </p>
+            )}
             <div className="flex gap-2 sm:col-span-2">
               <button className="bg-accent px-4 py-2 text-sm text-white">{L("Simpan", "Save")}</button>
               <button type="button" onClick={() => setForm(null)} className="border border-border bg-white px-4 py-2 text-sm">{L("Batal", "Cancel")}</button>

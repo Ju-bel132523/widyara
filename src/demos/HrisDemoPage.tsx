@@ -28,7 +28,7 @@ const hadir: [string, string] = ["Kehadiran", "Attendance"];
 const lain: [string, string] = ["Lainnya", "More"];
 
 const MODS: Mod[] = [
-  { id: "karyawan", group: master, name: ["Data karyawan", "Employees"], fields: [nama("Nama lengkap", "Full name"), ["dept", "Departemen", "Department", "dept"], ["jabatan", "Jabatan", "Position"], ["tipe", "Status kerja", "Type", "select", ["Tetap", "Kontrak", "Magang"]], ["gaji", "Gaji pokok", "Base salary", "number"]] },
+  { id: "karyawan", group: master, name: ["Data karyawan", "Employees"], fields: [nama("Nama lengkap", "Full name"), ["dept", "Departemen", "Department", "dept"], ["jabatan", "Jabatan", "Position"], ["tipe", "Status kerja", "Type", "select", ["Tetap", "Kontrak", "Magang"]], ["gaji", "Gaji pokok", "Base salary", "number"], ["tetap", "Tunjangan tetap", "Fixed allowance", "number"], ["sistem", "Sistem upah", "Pay system", "select", ["Lembur", "Tanpa lembur (jabatan tertentu)"]], ["gol", "Golongan upah", "Pay grade", "gol"]] },
   { id: "dept", group: master, name: ["Departemen", "Departments"], fields: [nama("Nama departemen", "Department name"), ket] },
   { id: "daftar", group: master, name: ["Pendaftaran karyawan", "Applicants"], fields: [nama("Nama pelamar", "Applicant"), ["posisi", "Posisi dilamar", "Applied for"], tgl, status] },
   { id: "shift", group: setting, name: ["Jadwal shift", "Shifts"], fields: [emp, ["masuk", "Jam masuk", "Start", "time"], ["pulang", "Jam pulang", "End", "time"]] },
@@ -36,7 +36,8 @@ const MODS: Mod[] = [
   { id: "izin", group: cuti, name: ["Izin & sakit", "Permits & sick"], fields: [emp, tgl, ["jenis", "Jenis", "Kind", "select", ["Izin", "Sakit"]], ket, status] },
   { id: "libur", group: cuti, name: ["Hari libur", "Holidays"], fields: [nama("Nama libur", "Holiday"), tgl] },
   { id: "payroll", group: pay, name: ["Slip gaji", "Payslips"], fields: [emp, ["periode", "Periode", "Period", "month"], ["tunjangan", "Tunjangan", "Allowance", "number"], ["potongan", "Potongan", "Deduction", "number"]] },
-  { id: "absen", group: hadir, name: ["Absensi", "Attendance log"], fields: [emp, tgl, ["datang", "Jam datang", "Clock in", "time"], ["keluar", "Jam keluar", "Clock out", "time"]] },
+  { id: "skala", group: pay, name: ["Skala upah", "Pay scale"], fields: [nama("Golongan", "Grade"), ["jabatan", "Jabatan", "Position"], ["min", "Upah minimum", "Minimum", "number"], ["mid", "Upah tengah", "Midpoint", "number"], ["max", "Upah maksimum", "Maximum", "number"]] },
+  { id: "absen", group: hadir, name: ["Absensi", "Attendance log"], fields: [emp, tgl, ["datang", "Jam datang", "Clock in", "time"], ["keluar", "Jam keluar", "Clock out", "time"], ["lembur", "Koreksi jam lembur (kosong = otomatis)", "Overtime override (blank = auto)", "hours"]] },
   { id: "wfh", group: hadir, name: ["WFH / luar kantor", "Remote work"], fields: [emp, tgl, ["lokasi", "Lokasi", "Location"], status] },
   { id: "umum", group: lain, name: ["Pengumuman", "Announcements"], fields: [nama("Judul", "Title"), tgl, ket] },
   { id: "training", group: lain, name: ["Training", "Training"], fields: [nama("Nama training", "Course"), tgl, ["peserta", "Peserta", "Participant", "emp"]] },
@@ -90,6 +91,28 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     const start = rows("shift").find((s) => s.nama === r.nama)?.masuk || "08:30";
     return Math.max(0, mins(r.datang) - mins(start));
   };
+  // Lembur PP 35/2021, anggapan 5 hari kerja (Sabtu, Minggu, hari libur = hari istirahat)
+  const overtime = (a: Row) => {
+    const k = rows("karyawan").find((x) => x.nama === a.nama);
+    const off = [0, 6].includes(new Date(a.tanggal + "T00:00").getDay()) || rows("libur").some((x) => x.tanggal === a.tanggal);
+    let h = 0;
+    if (!k?.sistem?.startsWith("Tanpa")) {
+      if (a.lembur) h = Number(a.lembur);
+      else if (a.keluar && a.datang) {
+        const out = mins(a.keluar) + (mins(a.keluar) < mins(a.datang) ? 1440 : 0);
+        const end = mins(rows("shift").find((x) => x.nama === a.nama)?.pulang || "17:30");
+        let m = out - (off ? mins(a.datang) : end);
+        if (off && m > 300) m -= 60; // istirahat 1 jam
+        h = Math.max(0, Math.floor(m / 30) / 2);
+      }
+    }
+    const mult = off
+      ? Math.min(h, 8) * 2 + Math.min(Math.max(h - 8, 0), 1) * 3 + Math.max(h - 9, 0) * 4
+      : Math.min(h, 1) * 1.5 + Math.max(h - 1, 0) * 2;
+    const base = (Number(k?.gaji) || 0) + (Number(k?.tetap) || 0);
+    return { h, off, pay: Math.round((base / 173) * mult) };
+  };
+
   const present = rows("absen").filter((r) => r.tanggal === today());
   const pending = ["cuti", "izin", "wfh", "daftar"].reduce(
     (n, id) => n + rows(id).filter((r) => r.status === "Menunggu").length, 0);
@@ -209,12 +232,29 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
 
   const moduleView = (m: Mod) => {
     const extra = m.id === "payroll";
-    const head = [...m.fields.map((f) => f[i + 1] as string), ...(extra ? [L("Gaji bersih", "Net pay")] : []), L("Aksi", "Actions")];
+    const att = m.id === "absen";
+    const cols = m.fields.filter((f) => f[3] !== "hours");
+    const head = [
+      ...cols.map((f) => f[i + 1] as string),
+      ...(att ? [L("Jam lembur", "Overtime hours"), L("Upah lembur", "Overtime pay")] : []),
+      ...(extra ? [L("Upah lembur", "Overtime pay"), L("Gaji bersih", "Net pay")] : []),
+      L("Aksi", "Actions"),
+    ];
     const body = rows(m.id).map((r) => {
-      const base = Number(rows("karyawan").find((k) => k.nama === r.nama)?.gaji) || 0;
+      const k = rows("karyawan").find((x) => x.nama === r.nama);
+      const base = (Number(k?.gaji) || 0) + (Number(k?.tetap) || 0);
+      const ot = att ? overtime(r) : null;
+      const otMonth = extra && r.periode
+        ? rows("absen").filter((a) => a.nama === r.nama && a.tanggal.startsWith(r.periode)).reduce((n, a) => n + overtime(a).pay, 0)
+        : 0;
       return [
-        ...m.fields.map((f) => show(r, f)),
-        ...(extra ? [rp(base + Number(r.tunjangan || 0) - Number(r.potongan || 0))] : []),
+        ...cols.map((f) => {
+          const g = rows("skala").find((x) => x.nama === r.gol);
+          const out = m.id === "karyawan" && f[0] === "gaji" && g && (Number(r.gaji) < Number(g.min) || Number(r.gaji) > Number(g.max));
+          return out ? <span className="text-destructive">{show(r, f)} ({L("di luar skala", "outside scale")})</span> : show(r, f);
+        }),
+        ...(ot ? [`${ot.h}${ot.off ? L(" (hari libur)", " (day off)") : ot.h > 4 ? L(" (lewat batas 4 jam)", " (over 4h limit)") : ""}`, rp(ot.pay)] : []),
+        ...(extra ? [rp(otMonth), rp(base + otMonth + Number(r.tunjangan || 0) - Number(r.potongan || 0))] : []),
         <span className="flex gap-3">
           <button className="text-accent" onClick={() => setForm(r)}>{L("Ubah", "Edit")}</button>
           <button className="text-destructive" onClick={() => remove(r.id)}>{L("Hapus", "Delete")}</button>
@@ -224,7 +264,7 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     return (
       <div className="border border-border bg-card p-4">
         <button
-          onClick={() => setForm(Object.fromEntries(m.fields.map(([k, , , t, o]) => [k, t === "date" ? today() : o?.[0] || ""])))}
+          onClick={() => setForm(Object.fromEntries(m.fields.map(([k, , , t, o]) => [k, t === "date" ? today() : t === "month" ? today().slice(0, 7) : o?.[0] || ""])))}
           className="mb-4 bg-accent px-4 py-2 text-sm font-medium text-white"
         >
           + {L("Tambah data", "Add record")}
@@ -232,10 +272,10 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
         {form && (
           <form onSubmit={save} className="mb-4 grid gap-3 border border-accent/40 bg-mist-blue p-4 sm:grid-cols-2">
             {m.fields.map(([key, id, en, type, opts], n) => {
-              const list = type === "emp" ? rows("karyawan").map((x) => x.nama) : type === "dept" ? rows("dept").map((x) => x.nama) : opts;
+              const list = type === "emp" ? rows("karyawan").map((x) => x.nama) : type === "dept" ? rows("dept").map((x) => x.nama) : type === "gol" ? rows("skala").map((x) => x.nama) : opts;
               const props = {
                 value: form[key] || "",
-                required: n === 0 || type === "emp" || type === "date",
+                required: n === 0 || type === "emp" || type === "date" || type === "month",
                 onChange: (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value }),
                 className: "mt-1 w-full border border-border bg-white px-3 py-2",
               };
@@ -248,7 +288,7 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
                       {list.map((x) => <option key={x}>{x}</option>)}
                     </select>
                   ) : (
-                    <input {...props} type={type || "text"} min={type === "number" ? 0 : undefined} />
+                    <input {...props} type={type === "hours" ? "number" : type || "text"} step={type === "hours" ? 0.5 : undefined} min={type === "number" || type === "hours" ? 0 : undefined} />
                   )}
                   {type === "emp" && !list?.length && <span className="text-destructive">{L("Isi Data karyawan dulu.", "Add an employee first.")}</span>}
                 </label>

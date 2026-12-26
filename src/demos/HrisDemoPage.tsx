@@ -246,18 +246,22 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
     const ptkp = rows("karyawan").find((k) => k.nama === r.nama)?.ptkp || "TK/0";
     const year = rows("payroll").filter(
       (x) => x.id !== r.id && x.nama === r.nama && x.periode.slice(0, 4) === r.periode?.slice(0, 4) && x.periode < r.periode);
+    // Hitung ulang setahun hanya jika slip Januari-November lengkap
+    const full = r.periode?.endsWith("-12") && new Set(year.map((x) => x.periode)).size === 11;
     return {
       ...r,
+      trueUp: full ? "1" : "",
       bpjsKes: String(Math.round(Math.min(wage(r), 12000000) * 0.01)),
       bpjsTk: String(jht(r) + jp(r)),
-      pph: String(r.periode?.endsWith("-12") ? yearEnd([...year, r], ptkp) : ter(r, ptkp)),
+      pph: String(full ? yearEnd([...year, r], ptkp) : ter(r, ptkp)),
     };
   };
 
   const sendSlip = async (r: Row, mode: "print" | "save" | "share") => {
     const v = slip(r);
     const k = rows("karyawan").find((x) => x.nama === v.nama);
-    const names: Row = { bpjsKes: "BPJS Kesehatan", bpjsTk: "BPJS Ketenagakerjaan", pph: "PPh 21" };
+    const tag = v.periode.endsWith("-12") && !v.trueUp ? L(" (estimasi TER)", " (TER estimate)") : "";
+    const names: Row = { bpjsKes: "BPJS Kesehatan", bpjsTk: "BPJS Ketenagakerjaan", pph: "PPh 21" + tag };
     const items = (keys: string[], always: string[] = []): Item[] =>
       keys.filter((key) => Number(v[key]) || always.includes(key)).map((key) => {
         const f = MODS.find((m) => m.id === "payroll")!.fields.find((x) => x[0] === key);
@@ -503,7 +507,7 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
                 <div className="text-sm sm:col-span-2">
                   <p>BPJS Kesehatan: {rp(Number(v.bpjsKes))}</p>
                   <p>BPJS Ketenagakerjaan: {rp(Number(v.bpjsTk))}</p>
-                  <p>PPh 21{v.periode.endsWith("-12") ? L(" (hitung ulang setahun)", " (annual true-up)") : ""}: {rp(Number(v.pph))}</p>
+                  <p>PPh 21{v.trueUp ? L(" (hitung ulang setahun)", " (annual true-up)") : v.periode.endsWith("-12") ? L(" (estimasi TER)", " (TER estimate)") : ""}: {rp(Number(v.pph))}</p>
                   <p className="mt-1 text-base font-bold">{L("Gaji bersih", "Net pay")}: {rp(total(v, INCOME) - total(v, CUTS))}</p>
                 </div>
               );

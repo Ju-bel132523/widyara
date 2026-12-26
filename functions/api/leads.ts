@@ -4,19 +4,26 @@ interface Env {
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
-    const body = (await context.request.json()) as {
+        const body = (await context.request.json()) as {
       name?: string;
       email?: string;
       whatsapp?: string;
+      service?: string;
       service_interest?: string;
       message?: string;
     };
 
-    if (!body.name?.trim() || !body.whatsapp?.trim() || !body.service_interest?.trim()) {
+    const name = body.name?.trim().slice(0, 100) || "";
+    const email = body.email?.trim().slice(0, 150) || "";
+    const whatsapp = body.whatsapp?.trim().slice(0, 30) || "";
+    const service = (body.service_interest || body.service || "").trim().slice(0, 100);
+    const message = body.message?.trim().slice(0, 2000) || "";
+
+    if (!name || !service || (!email && !whatsapp)) {
       return new Response(
         JSON.stringify({
           success: false,
-          message: "Nama, WhatsApp, dan layanan yang diminati wajib diisi.",
+          message: "Nama, layanan, dan email atau WhatsApp wajib diisi.",
         }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
@@ -26,15 +33,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       `INSERT INTO leads (name, email, whatsapp, service_interest, message)
        VALUES (?, ?, ?, ?, ?)`
     )
-      .bind(
-        body.name.trim(),
-        body.email?.trim() || null,
-        body.whatsapp.trim(),
-        body.service_interest.trim(),
-        body.message?.trim() || ""
-      )
+      .bind(name, email || null, whatsapp, service, message)
       .run();
-
+    
     return new Response(
       JSON.stringify({
         success: true,

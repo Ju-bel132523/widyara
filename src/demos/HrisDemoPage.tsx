@@ -82,16 +82,79 @@ const yearEnd = (slips: Row[], ptkp: string) => {
   return Math.round(tax - sum((r) => (r.periode.endsWith("-12") ? 0 : ter(r, ptkp))));
 };
 
-// PDF satu halaman tanpa library tambahan
-function makePdf(lines: string[]) {
+// PDF slip gaji satu halaman A4, tanpa library tambahan
+type Item = [string, string];
+type SlipDoc = {
+  title: string; period: string; info: Item[];
+  heads: [string, string]; income: Item[]; cuts: Item[]; totals: [string, string];
+  net: Item; sign: [Item, Item]; note: string;
+};
+
+function makePdf(d: SlipDoc, sums: [string, string]) {
+  const ink = "0.04 0.11 0.19", blue = "0 0.22 0.69", grey = "0.42 0.44 0.52";
+  const white = "1 1 1", mist = "0.94 0.96 1", line = "0.77 0.77 0.84";
   const esc = (t: string) => t.replace(/[^\x20-\x7e]/g, "?").replace(/[\\()]/g, "\\$&");
-  const text = `BT /F1 11 Tf 16 TL 50 790 Td ${lines.map((l) => `(${esc(l)}) Tj T*`).join(" ")} ET`;
+  const ops: string[] = [];
+  const box = (x: number, y: number, w: number, h: number, c: string) => ops.push(`${c} rg ${x} ${y} ${w} ${h} re f`);
+  const text = (x: number, y: number, t: string, size = 10, c = ink, bold = false) =>
+    ops.push(`BT /F${bold ? 2 : 1} ${size} Tf ${c} rg ${x} ${y} Td (${esc(t)}) Tj ET`);
+  // lebar karakter Helvetica untuk angka rupiah rata kanan
+  const right = (x: number, y: number, t: string, size = 10, c = ink, bold = false) => {
+    const w = [...t].reduce((n, ch) => n + (". ,".includes(ch) ? 278 : ch === "-" ? 333 : ch === "R" ? 722 : ch === "p" && bold ? 611 : 556), 0);
+    text(x - (w * size) / 1000, y, t, size, c, bold);
+  };
+
+  box(0, 742, 595, 100, blue);
+  text(40, 797, "Widyara Digital Solusindo", 18, white, true);
+  text(40, 778, "widyara.my.id  |  support@widyara.my.id", 9, white);
+  text(380, 797, d.title, 16, white, true);
+  text(380, 778, d.period, 10, white);
+
+  d.info.forEach(([label, value], n) => {
+    const x = n % 2 ? 320 : 40;
+    const y = 712 - Math.floor(n / 2) * 34;
+    text(x, y, label, 8, grey);
+    text(x, y - 13, value, 11, ink, true);
+  });
+
+  let y = 600;
+  [d.income, d.cuts].forEach((items, n) => {
+    box(40, y - 6, 515, 22, mist);
+    text(50, y + 1, d.heads[n], 10, blue, true);
+    y -= 24;
+    items.forEach(([label, value]) => {
+      text(50, y, label);
+      right(545, y, value);
+      box(40, y - 7, 515, 0.5, line);
+      y -= 20;
+    });
+    text(50, y, d.totals[n], 10, ink, true);
+    right(545, y, sums[n], 10, ink, true);
+    y -= 36;
+  });
+  y -= 10;
+  box(40, y - 12, 515, 40, blue);
+  text(54, y + 3, d.net[0], 12, white, true);
+  right(541, y + 1, d.net[1], 18, white, true);
+
+  d.sign.forEach(([role, name], n) => {
+    const x = n ? 375 : 70;
+    text(x, y - 55, role, 9, grey);
+    box(x, y - 118, 150, 0.7, ink);
+    text(x, y - 132, name, 10, ink, true);
+  });
+  box(40, 58, 515, 0.5, line);
+  text(40, 44, d.note, 8, grey);
+
+  const stream = ops.join("\n");
+  const font = (name: string) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} >>`;
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
-    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
+    font("Helvetica"),
+    font("Helvetica-Bold"),
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
   ];
   let out = "%PDF-1.4\n";
   const at = objects.map((o, n) => {
@@ -100,8 +163,8 @@ function makePdf(lines: string[]) {
     return pos;
   });
   const xref = out.length;
-  out += `xref\n0 6\n0000000000 65535 f \n${at.map((x) => `${String(x).padStart(10, "0")} 00000 n \n`).join("")}`;
-  out += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  out += `xref\n0 7\n0000000000 65535 f \n${at.map((x) => `${String(x).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return new Blob([out], { type: "application/pdf" });
 }
 
@@ -193,19 +256,33 @@ export function HrisDemoPage({ lang, onNavigate }: Props) {
 
   const sendSlip = async (r: Row, mode: "print" | "save" | "share") => {
     const v = slip(r);
-    const line = (label: string, n: string | number) => label.padEnd(36) + rp(Number(n) || 0).padStart(18);
-    const items = (keys: string[]) => keys.filter((k) => Number(v[k])).map((k) => {
-      const f = MODS.find((m) => m.id === "payroll")!.fields.find((x) => x[0] === k);
-      const auto: Row = { bpjsKes: "BPJS Kesehatan", bpjsTk: "BPJS Ketenagakerjaan", pph: "PPh 21" };
-      return line(auto[k] || (f?.[i + 1] as string), v[k]);
-    });
-    const blob = makePdf([
-      "HRIS Widyara", L("SLIP GAJI (SIMULASI)", "PAYSLIP (SIMULATION)"), "",
-      `${L("Nama", "Name")}    : ${v.nama}`, `${L("Periode", "Period")} : ${v.periode}`, "",
-      L("PENDAPATAN", "EARNINGS"), ...items(INCOME), line("Total", total(v, INCOME)), "",
-      L("POTONGAN", "DEDUCTIONS"), ...items(CUTS), line("Total", total(v, CUTS)), "",
-      line(L("GAJI BERSIH", "NET PAY"), total(v, INCOME) - total(v, CUTS)),
-    ]);
+    const k = rows("karyawan").find((x) => x.nama === v.nama);
+    const names: Row = { bpjsKes: "BPJS Kesehatan", bpjsTk: "BPJS Ketenagakerjaan", pph: "PPh 21" };
+    const items = (keys: string[], always: string[] = []): Item[] =>
+      keys.filter((key) => Number(v[key]) || always.includes(key)).map((key) => {
+        const f = MODS.find((m) => m.id === "payroll")!.fields.find((x) => x[0] === key);
+        return [names[key] || (f?.[i + 1] as string), rp(Number(v[key]) || 0)];
+      });
+    const month = new Date(v.periode + "-01T00:00").toLocaleDateString(L("id-ID", "en-GB"), { month: "long", year: "numeric" });
+    const blob = makePdf({
+      title: L("SLIP GAJI", "PAYSLIP"),
+      period: `${L("Periode", "Period")} ${month}`,
+      info: [
+        [L("Nama karyawan", "Employee"), v.nama],
+        [L("Departemen", "Department"), k?.dept || "-"],
+        [L("Jabatan", "Position"), k?.jabatan || "-"],
+        [L("Status kerja", "Employment"), k?.tipe || "-"],
+        [L("Golongan upah", "Pay grade"), v.gol || k?.gol || "-"],
+        [L("Status PTKP", "Tax status"), k?.ptkp || "TK/0"],
+      ],
+      heads: [L("Pendapatan", "Earnings"), L("Potongan", "Deductions")],
+      income: items(INCOME, ["pokok"]),
+      cuts: items(CUTS, ["bpjsKes", "bpjsTk", "pph"]),
+      totals: [L("Total pendapatan", "Total earnings"), L("Total potongan", "Total deductions")],
+      net: [L("GAJI BERSIH DITERIMA", "NET PAY"), rp(total(v, INCOME) - total(v, CUTS))],
+      sign: [[L("Diterima oleh", "Received by"), v.nama], [L("Disetujui oleh", "Approved by"), "HRD / GA"]],
+      note: L("Dokumen simulasi dari demo HRIS, bukan bukti pembayaran resmi.", "Simulated document from the HRIS demo, not an official proof of payment."),
+    }, [rp(total(v, INCOME)), rp(total(v, CUTS))]);
     const file = `SlipGaji_${v.periode}_${v.nama.replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
     if (mode === "share") {
       const pdf = new File([blob], file, { type: "application/pdf" });

@@ -35,6 +35,26 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     )
       .bind(name, email || null, whatsapp, service, message)
       .run();
+
+    
+    try {
+      const env = context.env as any;
+      await env.EMAIL.send({
+        from: "notif@widyara.my.id",
+        to: env.NOTIFY_EMAIL,
+        subject: `Pesan baru dari ${name.replace(/[\r\n]+/g, " ")}`,
+        text: [
+          `Nama: ${name}`,
+          `Email: ${email || "-"}`,
+          `WhatsApp: ${whatsapp || "-"}`,
+          `Layanan: ${service}`,
+          "",
+          message || "(tanpa pesan)",
+        ].join("\n"),
+      });
+    } catch (err) {
+      console.error("notifikasi email gagal:", err);
+    }
     
     return new Response(
       JSON.stringify({
